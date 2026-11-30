@@ -46,4 +46,25 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:coverage
       - run: npm run build
+      # 向け先・保存先・キーチェーンを変えるコードは、テスト用のビルド（npm run build:e2e）だけに入る（test-conventions.md 4.5）
+      - name: 配布物のビルドに、テスト用のビルドのコードが入っていない
+        run: |
+          if grep -n -E 'GITHUB_INBOX_E2E|use-mock-keychain' out/main/index.js; then
+            echo 'out/main/index.js にテスト用のビルドのコードが入っている'
+            exit 1
+          fi
       - run: npm audit --audit-level=high
+
+  # E2E（test-strategy.md 3.、test-conventions.md 4.5）。PR と main への push で動かす（⑭ S7b。技術者が決めた）
+  e2e:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e
