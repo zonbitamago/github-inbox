@@ -1,0 +1,42 @@
+# 配布物の設定（build-and-release.md 2.）。署名・Hardened Runtime・許可は test/config/electron-builder.test.ts で確かめる。
+appId: io.github.zonbitamago.github-inbox # 最初に配った後は変えない（build-and-release.md 1.）
+productName: github-inbox
+directories:
+  output: dist
+  buildResources: build # アプリのアイコン（build/icon.png。元の絵は build/icon.svg。build-and-release.md 6.）
+files:
+  - out/** # electron-vite の出力
+asar: true
+
+mac:
+  target:
+    - target: dmg
+      arch: [universal] # Apple Silicon と Intel の両対応の1つ（ADR-014）
+  identity: '-' # ad-hoc 署名（C-03。Apple Silicon で動かすのに要る）
+  hardenedRuntime: true # 入れたままにする。許可は electron-builder の既定のもの（build-and-release.md 2.）
+  category: public.app-category.developer-tools
+dmg:
+  # Releases の説明（build-and-release.md 5.）の名前に合わせる
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  # 本アプリとアプリケーションフォルダへのショートカットを並べる（F-29、AC-43）
+  contents:
+    - { x: 130, y: 200 }
+    - { x: 410, y: 200, type: link, path: /Applications }
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  artifactName: ${productName}-Setup-${version}.${ext}
+  oneClick: true
+  perMachine: false # 利用者ごとに入れる（管理者の権限が要らない。ADR-008）
+  allowElevation: false
+  createStartMenuShortcut: true # Windows のデスクトップ通知に要る（ADR-008）
+  createDesktopShortcut: false
+
+publish:
+  provider: github
+  owner: zonbitamago
+  repo: github-inbox
+  releaseType: draft # 技術者が説明を入れ、公開前の見直しをしてから公開する（build-and-release.md 3.・4.）

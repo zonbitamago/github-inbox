@@ -9,8 +9,8 @@ const workflows = readdirSync(DIR)
   .filter((name) => /\.ya?ml$/.test(name))
   .map((name) => ({ name, lines: readFileSync(join(DIR, name), 'utf-8').split('\n') }))
 
-/** Releases に置くジョブを持つワークフロー（`contents: write` を許す）。S7 で作るときにここに足す */
-const RELEASE_WORKFLOWS = new Set<string>([])
+/** Releases に置くジョブを持つワークフロー（`contents: write` を許す。⑭ S7a） */
+const RELEASE_WORKFLOWS = new Set<string>(['release.yml'])
 
 const code = (line: string) => line.replace(/\s+#.*$/, '')
 
