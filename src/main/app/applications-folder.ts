@@ -2,13 +2,13 @@
 // Electron の app.moveToApplicationsFolder は、移せたらアプリを終えて、移した先で開き直す（そのため成功の答えは画面に届かないことがある）。
 // 利用者が許可の確認でやめたら false が返り、ほかの理由で移せなければ例外が出る。
 // 開発用の立ち上げでは、移す対象が Electron そのものになるため、移さない（⑭ S6b）。
-import type { InvokeResult } from '../../shared/ipc-contract'
+import type { InvokeResult, Platform } from '../../shared/ipc-contract'
 import type { Logger } from '../log/logger'
 
 const errorName = (error: unknown) => (error instanceof Error ? error.name : typeof error)
 
 export interface ApplicationsFolderMoverDeps {
-  platform: 'darwin' | 'win32'
+  platform: Platform
   /** 配布物として動いているか（app.isPackaged） */
   packaged: boolean
   isInApplicationsFolder: () => boolean

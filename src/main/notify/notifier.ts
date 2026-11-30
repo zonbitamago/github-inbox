@@ -4,7 +4,8 @@
 // 出せなかったら（Electron の failed）理由を判定して知らせ、次に出せたら知らせを消す。
 // 使い始めの案内の手順4と設定の画面の試しのデスクトップ通知も、同じ部品で出す（⑭ S6b。ipc-contract.md 2.）。
 import type { DesktopNotificationFailure, GitHubEvent, Settings } from '../../shared/domain'
-import type { AppState } from '../../shared/ipc-contract'
+// 試しのデスクトップ通知の結果（ipc-contract.md 2.）。shown は OS が受け付けたという意味（Mac では OS の設定でオフでも shown。CR-011）
+import type { AppState, TestDesktopNotificationOutcome } from '../../shared/ipc-contract'
 import { shouldNotify } from '../core/should-notify'
 import type { Logger } from '../log/logger'
 import {
@@ -14,9 +15,6 @@ import {
 } from './desktop-notification-text'
 
 export type DesktopNotificationEvent = 'show' | 'click' | 'failed' | 'close'
-
-/** 試しのデスクトップ通知の結果（ipc-contract.md 2.）。shown は OS が受け付けたという意味（Mac では OS の設定でオフでも shown。CR-011） */
-export type TestDesktopNotificationOutcome = 'shown' | 'failed' | 'unknown'
 
 /** Electron の Notification のうち使うところ（テストでは偽物に差し替える。component-backend.md 9.） */
 export interface DesktopNotificationHandle {

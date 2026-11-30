@@ -651,6 +651,13 @@ describe('M-9: 理由がメンションなのに @alice が見つからないと
     expect(mentionFallbackEvent(fallbackInput(), comment)).toBeNull()
   })
 
+  // CR-004・CR-017: 最新のコメントが空か読めないときは対象の作者を発言者とし、それが利用者自身なら M-0 のとおり作らない
+  it('最新のコメントが空か読めず、対象の作者が利用者自身なら出来事にしない（M-0）', () => {
+    const pr = ownOpenPr()
+    expect(pr.author?.login).toBe(VIEWER)
+    expect(mentionFallbackEvent(prInput(pr), null)).toBeNull()
+  })
+
   it('PR のスレッドでも、対象は PR（書き換えた応答）', () => {
     const pr = { ...ownOpenPr(), author: null }
     const event = mentionFallbackEvent(prInput(pr), null)

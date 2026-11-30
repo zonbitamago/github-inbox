@@ -131,6 +131,28 @@ describe('出来事と取り込みの記録の保存（component-backend.md 7.�
     expect(store.listForDisplay(30, NOW).map((e) => e.id)).toEqual(['IC_1'])
   })
 
+  // ⑮ IR-07: 形の違う値が1件でも保存されると、次の読み込みで events.json 全体を退避することになる
+  it('I-3: 形の合わない出来事・スレッドの記録は保存せず、件数をログに残す。次に立ち上げても退避しない', async () => {
+    const logger = createMemoryLogger()
+    const store = new EventsStore(path, logger)
+    await store.load(NOW)
+    const good = event('IC_good', daysBefore(1))
+    const bad = event('IC_bad', 'not-a-date')
+    const added = await store.commit(
+      { events: [good, bad], threads: { '1': thread(daysBefore(1)), '2': thread('yesterday') } },
+      NOW,
+    )
+    expect(added).toEqual([good])
+    expect(logger.entries).toEqual([
+      { level: 'warn', kind: 'store.invalid_events', fields: { events: 1, threads: 1 } },
+    ])
+    const reloadLogger = createMemoryLogger()
+    const reloaded = new EventsStore(path, reloadLogger)
+    await expect(reloaded.load(NOW)).resolves.toEqual({ recovered: false })
+    expect(reloaded.listForDisplay(7, NOW)).toEqual([good])
+    expect(Object.keys((await fileContent()).threads)).toEqual(['1'])
+  })
+
   it('取り込みの記録は、渡したスレッドだけを置き換え、null なら消す', async () => {
     const store = new EventsStore(path, createMemoryLogger())
     await store.load(NOW)
@@ -179,7 +201,7 @@ describe('出来事と取り込みの記録の保存（component-backend.md 7.�
     expect((await fileContent()).events.map((e) => e.id).toSorted()).toEqual(['edge', 'new'])
   })
 
-  it('I-4: 24時間ごとの削除（purge）でも消し、消えたかを返す', async () => {
+  it('I-4: 1時間ごとの削除（purge）でも消し、消えたかを返す', async () => {
     const store = new EventsStore(path, createMemoryLogger())
     await store.load(NOW)
     await store.commit({ events: [event('a', daysBefore(29)), event('b', daysBefore(1))] }, NOW)

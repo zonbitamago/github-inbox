@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryLogger } from '../../../test/support/memory-logger'
 import { createApplicationsFolderMover } from './applications-folder'
+import type { Platform } from '../../shared/ipc-contract'
 
 // F-36 (1)、AC-41。component-backend.md 8.
 describe('アプリケーションフォルダへ移す（onboarding:moveToApplicationsFolder）', () => {
   function setup(
     options: {
-      platform?: 'darwin' | 'win32'
+      platform?: Platform
       packaged?: boolean
       inside?: boolean
       move?: () => boolean

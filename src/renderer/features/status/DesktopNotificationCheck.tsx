@@ -3,6 +3,7 @@
 // Mac では shown でも聞く（OS の設定でオフでも shown になるため。D-033）。「表示されなかった」なら直し方を出す。
 // 直し方は、Mac でアプリケーションフォルダの外なら移すボタン、それ以外は OS の通知の設定を開くボタン（帯と同じ分け方）。
 import { useState } from 'react'
+import type { Platform } from '../../../shared/ipc-contract'
 import { useT } from '../../i18n'
 import { useInvoke } from '../../main-store/use-main-store'
 import { Button } from '../../ui/Button'
@@ -17,7 +18,7 @@ export function DesktopNotificationCheck({
   inApplicationsFolder,
   onConfirmed,
 }: {
-  platform: 'darwin' | 'win32'
+  platform: Platform
   /** Mac 以外は null */
   inApplicationsFolder: boolean | null
   /** 表示されたと分かったとき */

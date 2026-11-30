@@ -55,6 +55,7 @@ describe('新しい版の確認', () => {
     const scheduled: { callback: () => void; delayMs: number; cancelled: boolean }[] = []
     const published: AppState['update'][] = []
     const logger = createMemoryLogger()
+    let authFailures = 0
     const checker = new UpdateChecker({
       fetchLatest: () => {
         fetched += 1
@@ -71,8 +72,18 @@ describe('新しい版の確認', () => {
       },
       logger,
       publish: (update) => published.push(update),
+      authFailed: () => {
+        authFailures += 1
+      },
     })
-    return { checker, scheduled, published, logger, fetched: () => fetched }
+    return {
+      checker,
+      scheduled,
+      published,
+      logger,
+      fetched: () => fetched,
+      authFailures: () => authFailures,
+    }
   }
 
   const release = (tagName: string, htmlUrl = RELEASE_URL): LatestReleaseResult => ({
@@ -115,6 +126,23 @@ describe('新しい版の確認', () => {
       kind: 'update_check.failed',
       fields: { failure: 'offline' },
     })
+  })
+
+  // ⑮ IR-10: 取り込み・PR の一覧と同じく、401 は認証の側に知らせる（auth-flow.md 5.）
+  it('401 なら、認証の側に知らせる', async () => {
+    const { checker, authFailures } = setup({
+      answers: [{ kind: 'failed', failure: { kind: 'auth_failed' } }],
+    })
+    await checker.start()
+    expect(authFailures()).toBe(1)
+  })
+
+  it('401 でなければ、認証の側に知らせない', async () => {
+    const { checker, authFailures } = setup({
+      answers: [{ kind: 'failed', failure: { kind: 'offline' } }],
+    })
+    await checker.start()
+    expect(authFailures()).toBe(0)
   })
 
   it('思わぬ例外でも、ログに書いて止まらない', async () => {

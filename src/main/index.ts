@@ -4,9 +4,9 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, ipcMain, nativeTheme, powerMonitor, safeStorage, type BrowserWindow } from 'electron'
-import { DAY_MS } from './core/constants'
 import { createApplicationsFolderMover } from './app/applications-folder'
 import { AppStateHolder } from './app/app-state'
+import { startEventsRefresh } from './app/events-refresh'
 import {
   createDesktopNotificationSettingsOpener,
   createGitHubOpener,
@@ -184,6 +184,7 @@ async function start(): Promise<void> {
     schedule: (callback, delayMs) => timer.schedule(callback, delayMs),
     logger,
     publish: (update) => state.update({ update }),
+    authFailed: () => auth.expire(),
   })
 
   // 認証（auth-flow.md）
@@ -322,19 +323,14 @@ async function start(): Promise<void> {
   // スリープから戻ったら、すぐ1回問い合わせる（component-backend.md 6.1）
   powerMonitor.on('resume', () => ingest.wake())
 
-  // 24時間ごとに、発生から30日を過ぎた出来事を消す（I-4、component-backend.md 7.）
-  setInterval(() => {
-    eventsStore
-      .purge(now())
-      .then((changed) => {
-        if (changed)
-          pusher.send(
-            'events:reset',
-            eventsStore.listForDisplay(settingsStore.current().eventDays, now()),
-          )
-      })
-      .catch((error: unknown) => logger.error('store.purge_failed', { error: errorName(error) }))
-  }, DAY_MS)
+  // 1時間ごとに、発生から30日を過ぎた出来事を消し、日数以内の一覧を送り直す（I-4、component-backend.md 7.、CR-016）
+  startEventsRefresh({
+    purge: () => eventsStore.purge(now()),
+    listForDisplay: () => eventsStore.listForDisplay(settingsStore.current().eventDays, now()),
+    reset: (events) => pusher.send('events:reset', events),
+    schedule: (callback, delayMs) => timer.schedule(callback, delayMs),
+    logger,
+  })
 }
 
 // 二重に立ち上げない。2つめは、すでに開いている窓を前に出して終わる（component-backend.md 8.）

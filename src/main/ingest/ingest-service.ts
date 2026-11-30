@@ -98,6 +98,13 @@ const plus = (iso: string, ms: number) => new Date(Date.parse(iso) + ms).toISOSt
 /** 問い合わせそのものの失敗（その回の取り込みをやり直す）か。リポジトリに入れないのはスレッドだけの失敗 */
 const stopsCycle = (failure: GitHubFailure) => failure.kind !== 'not_accessible'
 
+/**
+ * リポジトリに限らない問い合わせ（GitHub の通知）の 403・404 は、GitHub の障害とする。
+ * 受け取りの状態を変えずにやり直し続け、理由が出ないことを避ける（component-backend.md 6.3。⑮ IR-03）
+ */
+const wholeRequestFailure = (failure: GitHubFailure): GitHubFailure =>
+  failure.kind === 'not_accessible' ? { kind: 'github_error', status: failure.status } : failure
+
 export class IngestService {
   private generation = 0
   private session: Session | undefined
@@ -199,7 +206,8 @@ export class IngestService {
       eventDays: this.deps.eventDays(),
     })
     const listed = await fetchGitHubNotifications(this.deps.client, { since, etag: cursor.etag })
-    if (listed.kind === 'failed') return listed
+    if (listed.kind === 'failed')
+      return { kind: 'failed', failure: wholeRequestFailure(listed.failure) }
     session.pollIntervalSeconds = listed.pollIntervalSeconds ?? session.pollIntervalSeconds
     if (listed.kind === 'not_modified') {
       // 変わっていない。保存しない（component-backend.md 7.）

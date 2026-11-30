@@ -14,8 +14,9 @@ import {
 } from '../../shared/ipc-contract'
 import type { Logger } from '../log/logger'
 
+/** 2. のすべてのチャンネルの受け口。1つでも書き漏らすと型検査で止まる（ipc-contract.md 5.。⑮ IR-29） */
 export type InvokeHandlers = {
-  [C in InvokeChannel]?: (args: InvokeArgs<C>) => Promise<InvokeResult<C>>
+  [C in InvokeChannel]: (args: InvokeArgs<C>) => Promise<InvokeResult<C>>
 }
 
 /** Electron の ipcMain のうち使うもの（テストで偽物に差し替える） */
@@ -42,8 +43,7 @@ function returnsResult(channel: InvokeChannel): boolean {
 export function registerInvokeHandlers(deps: IpcDeps, handlers: InvokeHandlers): void {
   for (const channel of INVOKE_CHANNELS) {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- チャンネルごとに型の違う関数を1つの型で回すため。引数は下で契約のスキーマで検査してから渡す
-    const handler = handlers[channel] as ((args: unknown) => Promise<unknown>) | undefined
-    if (handler === undefined) continue
+    const handler = handlers[channel] as (args: unknown) => Promise<unknown>
     const contract = invokeContract[channel]
     const valueOnFailure = returnsResult(channel)
     deps.ipcMain.handle(channel, async (event, args) => {

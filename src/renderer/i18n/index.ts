@@ -1,4 +1,4 @@
-import type { Language } from '../../shared/domain'
+import { DEFAULT_SETTINGS, type Language } from '../../shared/domain'
 import { useMainSnapshot } from '../main-store/use-main-store'
 import { en } from './en'
 import { ja } from './ja'
@@ -13,7 +13,7 @@ export function translate(language: Language, key: MessageKey): string {
 
 /** 今の言語（設定。読み込む前は日本語） */
 export function useLanguage(): Language {
-  return useMainSnapshot().appState?.settings.language ?? 'ja'
+  return useMainSnapshot().appState?.settings.language ?? DEFAULT_SETTINGS.language
 }
 
 /** 文言の {名前} を値で置き換える（件数など） */

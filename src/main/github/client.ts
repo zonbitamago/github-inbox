@@ -12,7 +12,7 @@ export type GitHubFailure =
   | { kind: 'offline' }
   | { kind: 'auth_failed' }
   | { kind: 'rate_limited'; retryAt: Date }
-  /** 1つのリポジトリだけの 403・404（権限が無い、消えた）。受け取りの状態は変えない（6.3） */
+  /** REST の、1つのリポジトリだけの 403・404（権限が無い、消えた）。受け取りの状態は変えない（6.3）。GraphQL の 403・404 は github_error（⑮ IR-03） */
   | { kind: 'not_accessible'; status: number }
   | { kind: 'github_error'; status: number }
 
@@ -106,7 +106,19 @@ export function nextPagePath(headers: Headers): string | undefined {
   return undefined
 }
 
-function classify(status: number, headers: Headers, now: Date): GitHubFailure | undefined {
+/**
+ * 403・404 で利用制限の指示が無いとき。REST ではそのリポジトリだけの失敗（権限が無い・消えた）とする。
+ * GraphQL はリポジトリごとの拒否を 200 と errors で返すため、HTTP の 403・404 は問い合わせ全体のもので、GitHub の障害とする（⑮ IR-03）
+ */
+const deniedFailure = (status: number, resource: string): GitHubFailure =>
+  resource === 'graphql' ? { kind: 'github_error', status } : { kind: 'not_accessible', status }
+
+function classify(
+  status: number,
+  headers: Headers,
+  now: Date,
+  resource: string,
+): GitHubFailure | undefined {
   if (status === 401) return { kind: 'auth_failed' }
   if (status === 403 || status === 429) {
     const retryAfter = Number(headers.get('retry-after') ?? Number.NaN)
@@ -121,9 +133,9 @@ function classify(status: number, headers: Headers, now: Date): GitHubFailure | 
     if (status === 429) {
       return { kind: 'rate_limited', retryAt: new Date(now.getTime() + POLL_INTERVAL_MS) }
     }
-    return { kind: 'not_accessible', status }
+    return deniedFailure(status, resource)
   }
-  if (status === 404) return { kind: 'not_accessible', status }
+  if (status === 404) return deniedFailure(status, resource)
   if (status < 200 || status >= 300) return { kind: 'github_error', status }
   return undefined
 }
@@ -191,7 +203,7 @@ export function createGitHubClient(deps: GitHubClientDeps): GitHubClient {
       deps.logger.info('github.request', fields)
       return { kind: 'not_modified', headers: response.headers }
     }
-    const failure = classify(response.status, response.headers, now)
+    const failure = classify(response.status, response.headers, now, resource)
     if (failure !== undefined) return fail(endpoint, failure, { status: response.status })
 
     let body: unknown

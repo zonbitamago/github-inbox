@@ -79,6 +79,18 @@ describe('メインから届く状態の store（component-frontend.md 4.、ADR-
     expect(notified).toBe(2)
   })
 
+  // ⑮ IR-04: メインはサインアウトで PR の一覧を消すが、prs:updated は空にできない。画面も前のアカウントの一覧を持たない
+  it('サインアウトの状態が届いたら PR の一覧を捨てる（認証が切れただけなら残す）', async () => {
+    const api = createFakeApi({ state: appState() })
+    const store = createMainStore(api)
+    await store.start()
+    api.push('prs:updated', { items: [], periodDays: 7, fetchedAt: '2026-01-02T00:00:00Z' })
+    api.push('state:changed', appState({ auth: { status: 'auth_failed' } }))
+    expect(store.getSnapshot().prList).not.toBeNull()
+    api.push('state:changed', appState({ auth: { status: 'signed_out' } }))
+    expect(store.getSnapshot().prList).toBeNull()
+  })
+
   it('取りに行く間に届いた state:changed は、取った値で上書きしない（新しい方を残す）', async () => {
     const api = createFakeApi({ state: appState() })
     const store = createMainStore(api)

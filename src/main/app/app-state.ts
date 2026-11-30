@@ -1,10 +1,10 @@
 // 画面に渡す状態（ipc-contract.md 3. の AppState）を組み立て、変わったら知らせる。
 import type { Settings } from '../../shared/domain'
-import type { AppState } from '../../shared/ipc-contract'
+import type { AppState, Platform } from '../../shared/ipc-contract'
 
 export interface AppStateParts {
   version: string
-  platform: 'darwin' | 'win32'
+  platform: Platform
   /** Mac 以外は null */
   inApplicationsFolder: boolean | null
   settings: Settings

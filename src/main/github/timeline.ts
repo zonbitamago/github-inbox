@@ -353,12 +353,8 @@ async function sendFollowUp(
   kind: ExpandTarget['kind'],
 ): Promise<{ kind: 'ok'; inner: unknown } | Exclude<FollowUp, { kind: 'ok' }>> {
   const response = await send(client, endpoint, query, variables)
-  if (response.kind === 'failed') {
-    // リポジトリに入れない（403・404）は、そのスレッドだけの失敗にする
-    return response.failure.kind === 'not_accessible'
-      ? { kind: 'thread_failed', reason: 'not_accessible' }
-      : response
-  }
+  // HTTP の失敗は問い合わせ全体のもの（リポジトリごとの拒否は 200 と errors で返る。⑮ IR-03）
+  if (response.kind === 'failed') return response
   if (response.erroredAliases.size > 0) return { kind: 'thread_failed', reason: 'graphql_error' }
   return { kind: 'ok', inner: innerOf(response.data['repository'], kind) }
 }
@@ -477,17 +473,8 @@ async function fetchBatch(
     variables[`n${index}`] = target.number
   })
   const response = await send(client, 'graphql.expand', expandQuery(batch), variables)
-  if (response.kind === 'failed') {
-    if (response.failure.kind !== 'not_accessible') return response
-    // まとめた問い合わせ全体が 403 なら、入れたスレッドそれぞれの失敗にする
-    return {
-      kind: 'ok',
-      results: batch.map((target) => [
-        target.threadId,
-        { kind: 'failed', reason: 'not_accessible' },
-      ]),
-    }
-  }
+  // HTTP の失敗は問い合わせ全体のもの。その回をやり直す（リポジトリごとの拒否は 200 と errors で返る。⑮ IR-03）
+  if (response.kind === 'failed') return response
   const outcomes = await Promise.all(
     batch.map(async (target, index): Promise<FollowUp> => {
       const first = parseSubject(response, `t${index}`, target.kind)

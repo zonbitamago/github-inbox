@@ -171,6 +171,15 @@ describe('画面の殻', () => {
     expect(screen.getByText('読み込めませんでした。アプリを開き直してください。')).toBeTruthy()
   })
 
+  // ⑮ IR-09: 読み上げなどが表示言語に合うよう、文書の言語も切り替える（F-26）
+  it.each([
+    ['ja', 'ja'],
+    ['en', 'en'],
+  ] as const)('表示言語が %s なら、文書の言語も %s にする', async (language, expected) => {
+    await renderApp(appState({}, { language }))
+    expect(document.documentElement.lang).toBe(expected)
+  })
+
   it('サインインしていなければ、使い始めの案内を出す', async () => {
     await renderApp(appState({ auth: { status: 'signed_out' }, onboardingRequired: true }))
     expect(screen.getByRole('heading', { name: '使い始めの案内' })).toBeTruthy()

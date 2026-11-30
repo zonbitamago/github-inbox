@@ -78,7 +78,12 @@ export function createMainStore(api: GithubInboxApi): MainStore {
       unsubscribes.push(
         api.on('state:changed', (state) => {
           statePushed = true
-          set({ appState: state })
+          // サインアウトしたら、前のアカウントの PR の一覧を持たない（メインも消す。prs:updated は空にできないため。⑮ IR-04）
+          set(
+            state.auth.status === 'signed_out'
+              ? { appState: state, prList: null }
+              : { appState: state },
+          )
         }),
         api.on('events:added', (added) => set({ events: mergeEvents(snapshot.events, added) })),
         api.on('events:reset', (all) => {
