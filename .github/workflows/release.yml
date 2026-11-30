@@ -1,0 +1,47 @@
+# 配布物を作り、下書きの Release に置く（build-and-release.md 3.・4.）。Action はコミットの SHA で固定する（security-rules.md S-12）。
+# タグを付けて push するのは技術者。下書きに説明を入れ、公開前の見直しをしてから公開するのも技術者。
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    strategy:
+      # 下書きの Release を1つにするため、Mac → Windows の順に動かす（並べると、それぞれが下書きを作りうる）
+      max-parallel: 1
+      matrix:
+        include:
+          - os: macos-latest
+            target: --mac
+          - os: windows-latest
+            target: --win
+    runs-on: ${{ matrix.os }}
+    # Releases に配布物を置くため、このジョブだけ書き込みを許す（S-12）
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: タグと package.json の版が合うか（新しい版の確認はタグと比べる。build-and-release.md 1.）
+        shell: bash
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "タグ ${GITHUB_REF_NAME} と package.json の版 ${expected} が合わない"
+            exit 1
+          fi
+      - run: npm run build
+      - run: npx electron-builder ${{ matrix.target }} --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

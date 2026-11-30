@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C3C42"/><stop offset="1" stop-color="#18181B"/></linearGradient>
+    <filter id="s" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#g)" filter="url(#s)"/>
+  <g transform="translate(112.6 246) scale(0.78)"><path d="M272,516 L334,330 Q344,300 376,300 H648 Q680,300 690,330 L752,516" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#2D2D32" stroke-width="62">
+      <path d="M430,215 V560"/><path d="M430,290 C430,370 600,330 600,440"/>
+    </g>
+    <g stroke="#4C9AFF" stroke-width="34">
+      <path d="M430,215 V560"/><path d="M430,290 C430,370 600,330 600,440"/>
+    </g>
+    <g fill="#2D2D32" stroke="#4C9AFF" stroke-width="30">
+      <circle cx="430" cy="215" r="40"/><circle cx="430" cy="560" r="40"/><circle cx="600" cy="440" r="40"/>
+    </g>
+  </g>
+  <g transform="translate(112.6 246) scale(0.78)"><path d="M250,504 H398 C414,504 424,512 430,526 L446,566 C452,582 464,590 480,590 H544 C560,590 572,582 578,566 L594,526 C600,512 610,504 626,504 H774 V676 Q774,724 726,724 H298 Q250,724 250,676 Z" fill="#fff"/></g>
+</svg>
