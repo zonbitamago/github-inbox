@@ -6,6 +6,7 @@
 - 更新: 2026-11-26 ⑫ の設計レビューを反映（DR-16・17）
 - 更新: 2026-11-27 ⑭ S2 で、MSW 3 の設定の名前と、画面のテストの後片付けを書いた
 - 更新: 2026-11-27 ⑭ S4 の前に、手動のチェックリスト（`docs/build/manual-checklist.md`）を作った（build-plan.md 5. の 0-8）
+- 更新: 2026-11-30 ⑭ S7b で、E2E の作り（テスト用のビルド・模擬の GitHub・名前・動かし方）を 4.5 に書いた
 
 何をどの層で確かめるかは test-strategy.md にある。ここでは、テストの書き方の決まりを書く。
 
@@ -30,7 +31,7 @@
 | 単体 | 対象の隣に `*.test.ts`・`*.test.tsx` |
 | メインの結合 | `test/integration/` |
 | 契約 | `test/contract/` |
-| E2E | `test/e2e/` |
+| E2E | `test/e2e/`（`*.e2e.ts`。4.5） |
 | 記録した GitHub の応答 | `test/fixtures/github/`（3.） |
 | ビルドの設定（配布物の CSP など）と、決まりの検査（ファイル名・CSS の値・npm の部品・GitHub Actions・ESLint と構造の検査の決まりが効いていること。coding-standards.md 9.） | `test/config/`（⑬ B0 で足し、⑭ S1 の後に広げた。変えるときは PR で申告する。build-plan.md 6.3） |
 | テストの補助（文書の表を読むなど） | `test/support/`（⑬ B1 で足した） |
@@ -104,6 +105,15 @@
 
 - 重要な流れだけ（test-strategy.md 2. の5本程度）。模擬の GitHub をテストの中で立てて、アプリの問い合わせ先をそこへ向ける（向け先を変えられるのはテスト用のビルドだけにする）
 - 配布物の CSP が緩んでいないこと（security-rules.md S-04）もここで確かめる
+- **作り**（⑭ S7b。2026-11-30 技術者が決めた）:
+  - **テスト用のビルド**: `npm run build:e2e`（`electron-vite build --mode e2e`。出力は `out/e2e/`。配布物には入れない）。このビルドだけ、環境変数 `GITHUB_INBOX_E2E_USER_DATA`（保存先。一時フォルダ）と `GITHUB_INBOX_E2E_GITHUB_ORIGIN`（模擬の GitHub。`127.0.0.1`・`localhost` だけ）を読み、Chromium の `use-mock-keychain` で本物のキーチェーンを使わない（`src/main/app/test-build.ts`・`src/main/github/redirect.ts`）。利用者の設定・トークン・キーチェーンに触れない。問い合わせ先の検査（`api.github.com` だけ）はそのままにし、送る直前に向け先だけを変える
+  - **配布物に入らないこと**: 普通のビルドでは `import.meta.env.MODE` が `production` に置き換わり、分岐ごと消える。CI（`ci.yml` の check）で、`out/main/index.js` に環境変数の名前と `use-mock-keychain` が無いことを確かめる
+  - **動かすもの**: パッケージにせず、`out/e2e/` を Playwright の Electron の起動の仕組みで立ち上げる（速さと、手元の Mac に同じ識別子のアプリを増やさないため）。asar・署名は `test/config/electron-builder.test.ts` と手動（MC-16）で見る
+  - **模擬の GitHub**: `test/e2e/support/mock-github.ts`。記録した応答（3.）を使い、記録の「今」（2026-01-31）から今までの分だけ日時を進めて返す。届けるスレッドは、一番新しい出来事が届けた時刻になるようにずらす（取り込みの since より新しくするため）
+  - **置き場所と名前**: `test/e2e/*.e2e.ts`（Vitest の `*.test.ts` と分ける）。設定は `test/e2e/playwright.config.ts`。動かすのは `npm run test:e2e`（アプリの窓が画面に出る）。CI では PR と `main` への push のたびに macOS で動かす
+  - 定期の取り込み（60秒ごと）を待つテストが1本ある。受け取れていない表示は、すぐに出る認証切れ（401）で確かめる（ネットワーク・GitHub の障害は続けて失敗したときだけ出すため、メインの結合のテストで見る）
+  - Playwright は既定で配色を「ライト」に固定するため、起動のときに外す（`colorScheme: null`。設定の画面の配色を確かめるため）
+  - 使い始めの案内を終えた状態から始めるテストは、保存先に設定（`settings.json`）を置いておく。デスクトップ通知は全部切る（E2E の Mac の画面に出さないため。デスクトップ通知は手動で見る）
 
 ---
 

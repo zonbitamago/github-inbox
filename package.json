@@ -17,11 +17,15 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "build:e2e": "electron-vite build --mode e2e --outDir out/e2e",
+    "pretest:e2e": "install-electron",
+    "test:e2e": "npm run build:e2e && playwright test -c test/e2e/playwright.config.ts",
     "check:publish": "node scripts/check-publish.ts",
     "check:structure": "depcruise src --config .dependency-cruiser.cjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
     "@types/node": "^24.19.2",

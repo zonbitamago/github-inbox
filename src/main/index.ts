@@ -14,12 +14,14 @@ import {
 } from './app/external'
 import { createLoginItemSetter } from './app/login-item'
 import { createSettingsUpdater } from './app/settings-change'
+import { readTestBuildSettings, type TestBuildSettings } from './app/test-build'
 import { UpdateChecker } from './app/update-check'
 import { applyApplicationMenu, createMainWindow } from './app/window'
 import { AuthService } from './auth/auth-service'
 import { TokenStore } from './auth/token-store'
 import { createGitHubClient } from './github/client'
 import { RateBudget } from './github/rate-budget'
+import { redirectedFetch } from './github/redirect'
 import { fetchLatestRelease } from './github/releases'
 import { fetchViewer } from './github/viewer'
 import { IngestService } from './ingest/ingest-service'
@@ -36,6 +38,16 @@ import { EventsStore } from './store/events-store'
 import { SettingsStore } from './store/settings-store'
 
 const errorName = (error: unknown) => (error instanceof Error ? error.name : typeof error)
+
+// テスト用のビルド（electron-vite build --mode e2e）だけ、保存先を一時フォルダにし、GitHub への問い合わせを手元の
+// 模擬の GitHub に向け、本物のキーチェーンを使わない（test-conventions.md 4.5）。普通のビルドでは import.meta.env.MODE が
+// 'production' に置き換わり、この分岐と test-build・redirect のコードは配布物に入らない（CI で確かめる）
+const testBuild: TestBuildSettings | undefined =
+  import.meta.env.MODE === 'e2e' ? readTestBuildSettings(process.env) : undefined
+if (testBuild !== undefined) {
+  app.setPath('userData', testBuild.userData)
+  app.commandLine.appendSwitch('use-mock-keychain')
+}
 
 let mainWindow: BrowserWindow | null = null
 
@@ -99,6 +111,7 @@ async function start(): Promise<void> {
       logger,
       userAgent: `github-inbox/${version}`,
       now,
+      ...(testBuild === undefined ? {} : { fetch: redirectedFetch(testBuild.githubOrigin) }),
     })
 
   const timer: Timer = {

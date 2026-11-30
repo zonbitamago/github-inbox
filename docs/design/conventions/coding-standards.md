@@ -139,6 +139,7 @@
 | npm の部品は build-plan.md 10. の表にあるものだけ（1.） | テスト（`test/config/dependencies.test.ts`）。表を直さずに部品を足すと落ちる |
 | GitHub Actions の権限・Action の SHA 固定・秘密の値・`pull_request_target`（security-rules.md S-12） | テスト（`test/config/workflows.test.ts`） |
 | 配布物の設定: アプリの識別子を変えない・Mac は ad-hoc 署名で Hardened Runtime を入れる・許可（entitlements）を足さない・Windows は利用者ごとに入れる・下書きの Release に置く（security-rules.md S-18、build-and-release.md 2.） | テスト（`test/config/electron-builder.test.ts`。⑭ S7a で 10. から移した） |
+| 配布物のビルドに、テスト用のビルドのコード（E2E の向け先・保存先・キーチェーンを変えるもの）が入っていない（test-conventions.md 4.5） | CI（`ci.yml` の check。`out/main/index.js` を調べる。⑭ S7b） |
 | 上の ESLint の決まりが効いていること | テスト（`test/config/lint-rules.test.ts`。架空のコードで確かめる） |
 | 書式が Prettier のとおり（`docs/`・`*.md` は除く） | CI（`npm run format:check`。⑬ B0 から） |
 | GitHub に書き込む呼び出しが無い（REST は GET だけ、GraphQL に `mutation` が無い。`fetch` を呼ぶのは `github/client.ts` だけで、POST は GraphQL のために `client.ts` だけに許す） | テスト（`test/config/github-read-only.test.ts`。security-rules.md S-07。⑭ S2 から） |

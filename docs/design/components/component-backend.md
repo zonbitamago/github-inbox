@@ -13,6 +13,7 @@
 - 更新: 2026-11-27 画面の配色の設定を、立ち上げ（5.1）と設定の変更（8.）に書いた（CR-012・D-034）
 - 更新: 2026-11-27 設定の知らない項目は、壊れたものとせず捨てて読むことにした（7.。CR-013・D-035）
 - 更新: 2026-11-30 ⑭ S7a で、キーチェーンの確認が出る時点と勧めるボタンを確かめた結果を 11. に書いた（CR-014・D-037）
+- 更新: 2026-11-30 ⑭ S7b で、テスト用のビルドだけの部品（`app/test-build.ts`・`github/redirect.ts`）を 3. に足した
 - 更新: 2026-11-27 ⑭ S6b で、新しい版を確かめる時（サインインした後と24時間ごと）を 5.1 に、試しのデスクトップ通知を 5.4 に、アプリケーションフォルダへの移動を 8.・11. に書いた
 
 本アプリにサーバーは無い。この文書の「バックエンド」は、Electron のメインプロセス（GitHub・トークン・保存・OS を扱う側。ADR-007）を指す。
@@ -104,6 +105,7 @@ src/
       pr-search.ts          PR の一覧の検索（GraphQL）
       viewer.ts             利用者・所属チーム
       releases.ts           新しい版の確認（F-31）
+      redirect.ts           テスト用のビルドだけ、問い合わせを E2E の模擬の GitHub に向け直す（test-conventions.md 4.5。⑭ S7b）
     ingest/
       scheduler.ts          問い合わせの予定（偽の時計で試せる）
       ingest-service.ts     取り込みの1回分（通知 → 分解 → 保存 → デスクトップ通知）
@@ -129,6 +131,7 @@ src/
       applications-folder.ts  アプリケーションフォルダへの移動（F-36 (1)、Mac）
       update-check.ts       新しい版の確認（F-31）
       external.ts           ブラウザで開く・クリップボード（URL の検査を通す）
+      test-build.ts         テスト用のビルド（`electron-vite build --mode e2e`）の設定を環境変数から読む（保存先・模擬の GitHub の向け先。test-conventions.md 4.5。⑭ S7b）
     ipc/
       handlers.ts           ipc-contract.md の受け口。送り主の確認と、入力を zod で検査してから各部品へ。画面への知らせ（契約に合わないものは送らない）
     log/
