@@ -82,7 +82,7 @@ export const ja = {
   'auth.pat.error.other': 'サインインできませんでした。もう一度押してください。',
   'keychainNotice.title': '新しい版を入れました',
   'keychainNotice.body':
-    'この後、キーチェーンへのアクセスを求める確認が出ます。「許可」を押してください。',
+    'この後、キーチェーンへのアクセスを求める確認が出ます。「常に許可」を押してください。',
   'keychainNotice.continue': '続ける',
   'keychainNotice.failed': '続けられませんでした。もう一度押してください。',
   'eventList.title': '出来事',

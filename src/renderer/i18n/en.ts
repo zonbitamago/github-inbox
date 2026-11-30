@@ -82,7 +82,8 @@ export const en: Record<keyof typeof ja, string> = {
     "The token cannot be saved because this computer's secure storage is not available.",
   'auth.pat.error.other': 'Could not sign in. Please try again.',
   'keychainNotice.title': 'A new version was installed',
-  'keychainNotice.body': 'Next, a dialog will ask for access to the keychain. Press "Allow".',
+  'keychainNotice.body':
+    'Next, a dialog will ask for access to the keychain. Press "Always Allow".',
   'keychainNotice.continue': 'Continue',
   'keychainNotice.failed': 'Could not continue. Please try again.',
   'eventList.title': 'Events',

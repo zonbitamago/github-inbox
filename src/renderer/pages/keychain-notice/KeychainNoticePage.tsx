@@ -1,5 +1,5 @@
 // キーチェーンの案内（component-frontend.md 2.1 の KeychainNoticePage、F-36 (5)、auth-flow.md 4.）。
-// 版を上げた後、トークンを読み出す前に出す。案内するボタンは要件の文言（「許可」）。「常に許可」とどちらにするかは S7 で確かめる（DR-06）。
+// 版を上げた後、トークンを読み出す前に出す。案内するボタンは「常に許可」（⑭ S7a で確かめた。「許可」だと同じ版でも開くたびに確認が出る。CR-014・D-037）。
 import { useState } from 'react'
 import { useT } from '../../i18n'
 import { useInvoke } from '../../main-store/use-main-store'

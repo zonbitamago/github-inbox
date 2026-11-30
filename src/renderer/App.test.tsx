@@ -241,10 +241,10 @@ describe('画面の殻', () => {
 })
 
 describe('認証の画面（S2。component-frontend.md 1.・3.、auth-flow.md 4.）', () => {
-  it('キーチェーンの案内で「許可」を押すよう出し、「続ける」で読み出しを頼む（F-36 (5)）', async () => {
+  it('キーチェーンの案内で「常に許可」を押すよう出し、「続ける」で読み出しを頼む（F-36 (5)。CR-014）', async () => {
     const api = await renderApp(appState({ auth: { status: 'keychain_notice' } }))
     expect(screen.getByRole('heading', { name: '新しい版を入れました' })).toBeTruthy()
-    expect(screen.getByText(/「許可」を押してください/)).toBeTruthy()
+    expect(screen.getByText(/「常に許可」を押してください/)).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: '続ける' }))
     expect(api.invocations).toEqual([
       { channel: 'auth:continueAfterKeychainNotice', args: undefined },
