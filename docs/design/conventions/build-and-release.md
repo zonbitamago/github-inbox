@@ -4,6 +4,7 @@
 - 入力: ADR-005・008・014、[test-strategy.md](../quality/test-strategy.md) 3.、[security-rules.md](security-rules.md)、requirements.md F-29〜F-31・C-03・C-07、[試作の記録](../review/spike-unsigned-electron-mac.md)
 - 状態: 技術者が確認済み（2026-11-26）。Mac は両対応の1つ（ADR-014）、Hardened Runtime は入れたまま（2.）を技術者が決めた。「AI案」と書いた項目も技術者がこの内容で確認した
 - 更新: 2026-11-30 ⑭ S7a で `electron-builder.yml`・`release.yml` を作り、2.・3. を実物に合わせた。案内するボタンを「常に許可」にし（CR-014・D-037）、版を上げたときの Gatekeeper の警告を 5. に足した。アイコンを決めた（6.。D-036）
+- 更新: 2026-11-30 ⑭ S7b で、`ci.yml` の E2E のジョブを作った（3.）。テスト用のビルド（`out/e2e/`）を配布物から外した（2.）
 
 ---
 
@@ -25,7 +26,7 @@
 
 | 項目 | 値 | メモ |
 | --- | --- | --- |
-| 入れるもの | `out/**`（electron-vite の出力）を asar にまとめる | メインが実行時に読む `zod` などは、electron-builder が `node_modules` から足す |
+| 入れるもの | `out/**`（electron-vite の出力）を asar にまとめる。テスト用のビルド（`out/e2e/`）と E2E の結果（`out/e2e-results/`）は入れない | メインが実行時に読む `zod` などは、electron-builder が `node_modules` から足す |
 | Mac | DMG、`universal`（Apple Silicon と Intel の両対応の1つ。ADR-014）、`identity: '-'`（ad-hoc 署名。C-03）、`hardenedRuntime: true`、分類は開発ツール | DMG には本アプリとアプリケーションフォルダへのショートカットを並べる（F-29、AC-43） |
 | Windows | NSIS、x64、利用者ごとに入れる（`perMachine: false`・`allowElevation: false`。ADR-008）、スタートメニューに登録する（Windows のデスクトップ通知に要る） | |
 | アイコン | `build/icon.png`（1024px。元の絵は `build/icon.svg`）。electron-builder が Mac 用・Windows 用に変える | 6. |
@@ -48,7 +49,7 @@
 | ワークフロー | いつ | ランナー | 中身 |
 | --- | --- | --- | --- |
 | `ci.yml` | push・PR | ubuntu | `npm ci` → lint → 型検査 → 単体・結合・契約のテスト（網羅の測定を含む）→ `npm audit --audit-level=high` |
-| `ci.yml`（E2E） | `main` への push | macOS | 配布物と同じ設定でビルドし、Playwright で E2E（test-strategy.md 3.） |
+| `ci.yml`（E2E） | push・PR（⑭ S7b で、`main` への push だけから広げた） | macOS | テスト用のビルド（`npm run build:e2e`）を Playwright で立ち上げて E2E（test-strategy.md 3.、test-conventions.md 4.5）。check のジョブでは、配布物のビルドにテスト用のビルドのコードが入っていないことも確かめる |
 | `release.yml` | `v*` のタグの push | macOS・Windows | 各 OS で `electron-builder --publish always` を動かし、下書きの Release に配布物を置く。`GITHUB_TOKEN` だけを使い、このジョブだけ `contents: write`。⑭ S7a: 下書きを1つにするため Mac → Windows の順に動かす（`max-parallel: 1`）。タグと `package.json` の版が合わなければ止める |
 | Dependabot | 週1回 | — | npm と GitHub Actions（S-11） |
 

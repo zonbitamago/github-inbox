@@ -4,6 +4,7 @@
 - 入力: [non-functional.md](non-functional.md)、[quality-coverage.md](quality-coverage.md)、[acceptance.md](../../requirements/acceptance.md)、[container-overview.md](../architecture/container-overview.md)
 - 状態: 技術者が確認済み（2026-11-26）
 - 更新: 2026-11-26 ⑫ の設計レビューを反映（DR-01: AC-43 と UAT の範囲、NF-02・NF-09 の確かめ方）
+- 更新: 2026-11-30 ⑭ S7b で、E2E を PR でも動かすことにした（3.）
 
 ---
 
@@ -37,7 +38,7 @@
 ## 3. CI
 
 - push・PR ごと: 静的解析、単体、結合、契約、依存パッケージの脆弱性の検査（GitHub Actions）
-- E2E: Mac のランナーで実行する（時間がかかる場合は main への push のときだけ）
+- E2E: Mac のランナーで実行する（時間がかかる場合は main への push のときだけ）。⑭ S7b: 6本で約1分のため、PR と main への push のたびに動かす（2026-11-30 技術者が決めた）
 - タグを付けたとき: Mac 用・Windows 用の配布物をビルドして Releases に置く（ADR-005。詳細は [build-and-release.md](../conventions/build-and-release.md)）
 
 ---
