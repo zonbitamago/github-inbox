@@ -2,10 +2,11 @@
 
 - 作成: 2026-11-26（⑩.3 インターフェース設計）
 - 入力: [container-overview.md](../architecture/container-overview.md) 3.、[domain-model.md](../components/domain-model.md)、[component-backend.md](../components/component-backend.md)、ADR-007
-- 状態: 技術者が確認済み（2026-11-26）。⑬ B1 で、`invoke` の形と `SettingsPatch` の送り方を明確にした（技術者の確認待ち）
+- 状態: 技術者が確認済み（2026-11-26）。⑬ B1 で、`invoke` の形と `SettingsPatch` の送り方を明確にした（B1 は PR #1 で技術者が見て `main` に入れ、凍結した。build-plan.md 6.4。⑮ で書き戻した。CR-015）
 - 更新: 2026-11-27 デバイスフローをやめ、`auth:startDeviceFlow`・`auth:cancelDeviceFlow`・`AppState.auth.deviceFlow`・`device_flow_expired`・`device_flow_denied` を外した（CR-007）
 - 更新: 2026-11-27 `onboarding:sendTestNotification` の `shown` の意味（OS が受け付けた）と、設定の画面からも使うことを書いた。型は変えていない（CR-011・D-033）
 - 更新: 2026-11-27 `SettingsPatch` で画面の配色 `appearance` を変えられるようにした。チャンネルは足していない（CR-012・D-034）
+- 更新: 2026-11-30 ⑮ で、例外になる経路（1.）と `state:changed` を送る場面（自動起動）を実装に合わせて書き戻した（CR-015）。`events:reset` を1時間ごとにも送るようにした（日数を過ぎた出来事を一覧から外すため。CR-016）。チャンネルと形は変えていない
 
 本アプリには自前のサーバーが無いため、OpenAPI の仕様は作らない（ADR-001）。画面とメインプロセスの間の IPC が、この案件の「API の契約」に当たる。実装では `src/shared/ipc-contract.ts` に zod のスキーマとして置き、**これを唯一の正**とする（型はスキーマから作る）。
 
@@ -16,7 +17,10 @@
 - 画面からは、preload が公開した `window.githubInbox` の関数だけを使う。`ipcRenderer` そのものは公開しない（ADR-007）。依頼は `window.githubInbox.invoke(チャンネル, 引数)`、知らせは `window.githubInbox.on(チャンネル, 受け手)`（⑬ B1 で形を決めた。型は `src/shared/ipc-contract.ts` の `GithubInboxApi`）
 - チャンネルの名前は `領域:動作`。2. と 3. に無いチャンネルは作らない。足すときはこの文書を先に直す
 - メインプロセスは、**受け取った引数をすべて zod で検査**してから処理する（`.strict()` で余分な項目も断る）。送り主の画面が本アプリのもの（読み込んだ自分のページ）であることも確かめる
-- 画面から頼む処理は、失敗も例外ではなく値で返す（4.）。画面は `error.code` から表示の文言を選ぶ（文言はメインから送らない）
+- 画面から頼む処理は、失敗も例外ではなく値で返す（4.）。画面は `error.code` から表示の文言を選ぶ（文言はメインから送らない）。ただし次は例外（Promise の reject）になる（⑮ で書き戻した。CR-015）
+  - `Result` を返さない3本（`app:getState`・`events:list`・`prs:get`）の、引数の誤りと内部の失敗
+  - 送り主が本アプリの画面でないとき（全チャンネル）
+  - preload が、2. に無いチャンネルを頼まれたとき
 - **トークンはメインから画面に一度も送らない**。PAT の貼り付け（`auth:submitPat`）だけは、画面からメインへ一度だけ送る（I-7）
 - 画面とメインプロセスは同じ配布物に入るため、契約の版は分けない。食い違いは契約のテスト（test-strategy.md の「契約」）で拾う
 
@@ -53,9 +57,9 @@
 
 | チャンネル | 中身 | いつ |
 | --- | --- | --- |
-| `state:changed` | `AppState` 全体 | 認証・受け取りの状態・デスクトップ通知の失敗・設定・新しい版・PR の一覧の取得状況が変わったとき |
+| `state:changed` | `AppState` 全体 | 認証・受け取りの状態・デスクトップ通知の失敗・設定・自動起動・新しい版・PR の一覧の取得状況が変わったとき |
 | `events:added` | `GitHubEvent[]`（新しく増えた分） | 取り込みで出来事が増えたとき |
-| `events:reset` | `GitHubEvent[]`（一覧の全体） | 取り戻しの終わり、出来事の一覧の日数の変更、30日を過ぎた出来事の削除、サインアウト |
+| `events:reset` | `GitHubEvent[]`（一覧の全体） | 取り戻しの終わり、出来事の一覧の日数の変更、1時間ごと（30日を過ぎた出来事の削除の後。日数を過ぎた出来事を一覧から外すため、消したものが無くても送る。CR-016）、サインアウト |
 | `prs:updated` | `PrListSnapshot` | PR の一覧を取り終えたとき |
 | `ui:focusEvent` | `{ eventId: string }` | デスクトップ通知がクリックされたとき（F-08） |
 
