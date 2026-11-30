@@ -6,6 +6,7 @@
 - 更新: 2026-11-26 ⑫ の設計レビューを反映（DR-09・16・17）
 - 更新: 2026-11-27 デバイスフローをやめ、つなぎ先を `api.github.com` だけにした（CR-007）。`/user/teams` が `repo` スコープで読めることを書いた（0-5）
 - 更新: 2026-11-27 まとめた分解の `$since` を、一番古いスレッドのものにした（CR-009。⑭ S3）
+- 更新: 2026-11-30 ⑮ で、GitHub の通知の使う項目（`subject.title` は読まない）と、6. の `GET /user`・`releases/latest` の時期を実装に合わせて書き戻した（CR-015）
 
 メインプロセスの `github/` だけが GitHub につなぐ（component-backend.md）。ここに書いていない API は使わない。足すときはこの文書を先に直す。
 
@@ -35,7 +36,7 @@
 | ヘッダー | `If-None-Match: <前回の ETag>`。変わっていなければ 304 で、利用制限に数えられない。`If-Modified-Since` では 304 にならず 200 が返る（⑬ で確かめた。CR-003） |
 | 次のページ | `Link` ヘッダーの `rel="next"` をたどる |
 | 間隔 | 応答の `X-Poll-Interval`（秒）より短くしない。2026-11-26 に確かめた値は60 |
-| 使う項目 | `id`、`reason`、`updated_at`、`subject.type`・`subject.url`・`subject.latest_comment_url`・`subject.title`、`repository.full_name` |
+| 使う項目 | `id`、`reason`、`updated_at`、`subject.type`・`subject.url`・`subject.latest_comment_url`、`repository.full_name`（対象の題名は `subject.title` ではなく、3. の分解で取る。⑮ で書き戻した。CR-015） |
 
 - `subject.url` が `…/repos/{owner}/{repo}/pulls/{number}` なら PR、`…/issues/{number}` なら issue として 3. で分解する
 - 2026-11-26 の依頼者のデータ（`all=true` の50件）では、種類は `PullRequest` と `Issue` だけで、`subject.url` はすべてあった。`latest_comment_url` は空のものがあった（⑬ で数えた: 50件のうち、PR そのものを指す35・issue そのもの3・issue のコメント2・空10）
@@ -170,9 +171,9 @@ fragment IssueExpand on Issue {
 
 | API | いつ | 使い道 |
 | --- | --- | --- |
-| `GET /user` | 認証したとき、立ち上げたとき | 利用者のユーザー名（自分の操作を除く。M-0）。応答の `X-OAuth-Scopes` に `repo` があるか確かめる（auth-flow.md 3.） |
+| `GET /user` | PAT を貼ったとき、立ち上げたとき | 利用者のユーザー名（自分の操作を除く。M-0）と、トークンが使えるか。応答の `X-OAuth-Scopes` に `repo` があるかは、PAT を貼ったときだけ確かめる（auth-flow.md 3.。⑮ で書き戻した。CR-015） |
 | `GET /user/teams?per_page=100` | 立ち上げたとき、24時間ごと | 所属チーム（チームへのメンションの判定。M-7）。`repo` スコープで読める（2026-11-27 に classic PAT で確かめた。domain-model.md 10. 要確認 1） |
-| `GET /repos/{owner}/{repo}/releases/latest` | 立ち上げたとき、24時間ごと | 新しい版（F-31）。owner・repo は配布用の公開リポジトリ（build-and-release.md 1.）。`tag_name`（`v1.2.3`）と今の版を比べる。`html_url` を画面に渡す |
+| `GET /repos/{owner}/{repo}/releases/latest` | サインインしたとき（立ち上げ直後の確かめを含む）、その後24時間ごと（トークンが要るため。⑭ S6b。⑮ で書き戻した。CR-015） | 新しい版（F-31）。owner・repo は配布用の公開リポジトリ（build-and-release.md 1.）。`tag_name`（`v1.2.3`）と今の版を比べる。`html_url` を画面に渡す |
 
 ---
 

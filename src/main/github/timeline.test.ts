@@ -185,6 +185,12 @@ describe('問い合わせそのものが失敗したとき（component-backend.m
     ],
     ['本文の形が合わない', okResult('text'), { kind: 'github_error', status: 200 }],
     [
+      // GraphQL の HTTP の 403・404 は、client が GitHub の障害にする（⑮ IR-03）
+      '403（GitHub の障害）',
+      failedResult({ kind: 'github_error', status: 403 }),
+      { kind: 'github_error', status: 403 },
+    ],
+    [
       '304',
       { kind: 'not_modified', headers: new Headers() },
       { kind: 'github_error', status: 304 },
@@ -199,18 +205,6 @@ describe('問い合わせそのものが失敗したとき（component-backend.m
       })
     },
   )
-
-  it('まとめた問い合わせ全体が 403 なら、入れたスレッドそれぞれの失敗にする', async () => {
-    const client = graphqlClient(() => failedResult({ kind: 'not_accessible', status: 403 }))
-    const result = await fetchExpandSubjects(client, ownTargets())
-    expect(result).toEqual({
-      kind: 'ok',
-      subjects: new Map([
-        ['thread-0', { kind: 'failed', reason: 'not_accessible' }],
-        ['thread-1', { kind: 'failed', reason: 'not_accessible' }],
-      ]),
-    })
-  })
 
   it('いくつかの問い合わせが別々に失敗したら、重い方（認証が切れた）を返す', async () => {
     const targets = Array.from({ length: 21 }, (_, index): ExpandTarget => ({
@@ -400,7 +394,6 @@ describe('続きのページ（github-api.md 3.、CR-002）', () => {
 
   it.each([
     ['つながらない', failedResult({ kind: 'offline' }), 'failed'],
-    ['404', failedResult({ kind: 'not_accessible', status: 404 }), 'thread'],
     ['別名の errors', okResult({ data: {}, errors: [{ path: ['repository'] }] }), 'thread'],
     ['形が合わない', okResult({ data: { repository: { pullRequest: {} } } }), 'thread'],
   ])('続きの問い合わせが %s', async (_name, answer, expected) => {

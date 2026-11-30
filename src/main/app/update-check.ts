@@ -34,6 +34,8 @@ export interface UpdateCheckerDeps {
   schedule: (callback: () => void, delayMs: number) => () => void
   logger: Logger
   publish: (update: AppState['update']) => void
+  /** 401 を受けた（取り込み・PR の一覧と同じく認証の側に知らせる。auth-flow.md 5.。⑮ IR-10） */
+  authFailed: () => void
 }
 
 export class UpdateChecker {
@@ -70,6 +72,7 @@ export class UpdateChecker {
     const result = await this.deps.fetchLatest()
     if (result.kind === 'failed') {
       logger.warn('update_check.failed', { failure: result.failure.kind })
+      if (result.failure.kind === 'auth_failed') this.deps.authFailed()
       return
     }
     if (result.kind === 'none') {

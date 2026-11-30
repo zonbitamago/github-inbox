@@ -1,9 +1,13 @@
 // 受け取れていないことの知らせ（component-frontend.md 2.2 の IngestStatusBanner・5.「知らせの優先順」、N-08）。
 // どの知らせを出すかを、部品から切り離した関数で決める。
+import type { IngestState } from '../../../shared/domain'
 import type { AppState } from '../../../shared/ipc-contract'
 
-export type IngestNoticeKind =
+/** 知らせを出す受け取りの状態（domain-model.md 6. の区分値から選ぶ。⑮ IR-31） */
+export type IngestNoticeKind = Extract<
+  IngestState,
   'auth_failed' | 'rate_limited' | 'offline' | 'github_error' | 'syncing'
+>
 
 export interface IngestNotice {
   kind: IngestNoticeKind

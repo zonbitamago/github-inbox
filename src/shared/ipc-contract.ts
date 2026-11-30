@@ -53,6 +53,14 @@ const VoidValueSchema = z.undefined().optional()
 
 // ---- 共有の形（ipc-contract.md 3.） ----
 
+/** 動かしている OS（`AppState.appInfo.platform`）。外で書き直さず、この型を使う（⑮ IR-31。整理だけ） */
+export const PlatformSchema = z.enum(['darwin', 'win32'])
+export type Platform = z.infer<typeof PlatformSchema>
+
+/** 試しのデスクトップ通知の結果（`onboarding:sendTestNotification`。CR-011。⑮ IR-31。整理だけ） */
+export const TestDesktopNotificationOutcomeSchema = z.enum(['shown', 'failed', 'unknown'])
+export type TestDesktopNotificationOutcome = z.infer<typeof TestDesktopNotificationOutcomeSchema>
+
 export const PrListSnapshotSchema = z.strictObject({
   /** 更新の新しい順 */
   items: z.array(PullRequestItemSchema),
@@ -64,7 +72,7 @@ export type PrListSnapshot = z.infer<typeof PrListSnapshotSchema>
 export const AppStateSchema = z.strictObject({
   appInfo: z.strictObject({
     version: z.string().min(1),
-    platform: z.enum(['darwin', 'win32']),
+    platform: PlatformSchema,
     /** Mac 以外は null */
     inApplicationsFolder: z.boolean().nullable(),
   }),
@@ -155,7 +163,7 @@ export const invokeContract = {
   /** 5秒待って、出た・失敗した・分からない */
   'onboarding:sendTestNotification': {
     args: NoArgsSchema,
-    result: resultSchema(z.strictObject({ outcome: z.enum(['shown', 'failed', 'unknown']) })),
+    result: resultSchema(z.strictObject({ outcome: TestDesktopNotificationOutcomeSchema })),
   },
   'onboarding:complete': { args: NoArgsSchema, result: resultSchema(VoidValueSchema) },
 } as const satisfies Record<string, { args: z.ZodType; result: z.ZodType }>

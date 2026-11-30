@@ -3,8 +3,8 @@
 // 状態（AppState の auth と ingest）は publish で組み立てに渡す。auth/ を読めるのは組み立てだけ（component-backend.md 3.1）。
 // GET /user で確かめられたら onSignedIn で取り込みに引き継ぎ、そこから先の受け取りの状態は取り込みが知らせる（⑭ S3）。
 // トークンは token() で github/ の client にだけ渡す（I-7）。
-import type { AppState, IpcErrorCode, Result } from '../../shared/ipc-contract'
-import { POLL_INTERVAL_MS } from '../core/constants'
+import type { AppState, IpcErrorCode, Platform, Result } from '../../shared/ipc-contract'
+import { FAILURES_BEFORE_SHOWN, POLL_INTERVAL_MS } from '../core/constants'
 import type { ViewerResult } from '../github/viewer'
 import type { Logger } from '../log/logger'
 import { judgePat, normalizePat } from './pat'
@@ -34,7 +34,7 @@ export interface AuthServiceDeps {
   fetchViewer: (token: string) => Promise<ViewerResult>
   /** 今の版 */
   version: string
-  platform: 'darwin' | 'win32'
+  platform: Platform
   lastLaunchedVersion: () => string | undefined
   saveLastLaunchedVersion: (version: string) => Promise<void>
   /** 出来事と取り込みの記録を消し、画面に知らせる（auth-flow.md 6.） */
@@ -67,6 +67,8 @@ export class AuthService {
   private login: string | undefined
   /** サインアウト・サインインのたびに進める。前の流れの結果で状態を戻さないため */
   private generation = 0
+  /** 立ち上げの確かめ（GET /user）で、つながらない・GitHub の障害が続いた回数 */
+  private verifyFailures = 0
   private pendingUnlock = false
   private cancelRetry: (() => void) | undefined
 
@@ -172,6 +174,7 @@ export class AuthService {
     const result = await this.deps.fetchViewer(token)
     if (generation !== this.generation) return
     if (result.kind === 'ok') {
+      this.verifyFailures = 0
       this.login = result.login
       // ここから先の受け取りの状態は、取り込みが知らせる（取り戻しの間は syncing。Q-03）
       this.publish(this.signedIn({ state: 'syncing' }))
@@ -185,7 +188,7 @@ export class AuthService {
         this.publish({ auth: this.authOf('auth_failed'), ingest: { state: 'auth_failed' } })
         return
       case 'offline':
-        this.publish(this.signedIn({ state: 'offline' }))
+        this.publishAfterRepeatedFailure('offline')
         this.retry(generation, POLL_INTERVAL_MS)
         return
       case 'rate_limited':
@@ -196,10 +199,19 @@ export class AuthService {
         return
       case 'not_accessible':
       case 'github_error':
-        this.publish(this.signedIn({ state: 'github_error' }))
+        this.publishAfterRepeatedFailure('github_error')
         this.retry(generation, POLL_INTERVAL_MS)
         return
     }
+  }
+
+  /**
+   * つながらない・GitHub の障害は、続けて FAILURES_BEFORE_SHOWN 回で画面に出す。それまでは取り込み中のまま
+   * （取り込みと同じ数え方。component-backend.md 6.3。⑮ IR-06）
+   */
+  private publishAfterRepeatedFailure(state: 'offline' | 'github_error'): void {
+    this.verifyFailures += 1
+    if (this.verifyFailures >= FAILURES_BEFORE_SHOWN) this.publish(this.signedIn({ state }))
   }
 
   private retry(generation: number, delayMs: number): void {
@@ -212,6 +224,7 @@ export class AuthService {
   /** 今までの流れ（読み出し・やり直し・取り込み）を止める */
   private restart(): void {
     this.generation += 1
+    this.verifyFailures = 0
     this.pendingUnlock = false
     this.cancelRetry?.()
     this.cancelRetry = undefined

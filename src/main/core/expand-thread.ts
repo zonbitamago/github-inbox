@@ -307,14 +307,13 @@ export function expandThread(input: ExpandInput): ExpandResult {
 /**
  * M-9 の出来事（CR-004）。出典は GitHub の通知の最新のコメント（subject.latest_comment_url を読んだもの）。
  * 空か読めなかったとき（null）は、対象の作者・対象のページ・抜粋なしにする。
- * 発言者が利用者自身なら作らない（M-0）。
+ * 発言者が利用者自身なら作らない（M-0）。対象の作者を発言者にしたときも同じ（CR-017）。
  */
 export function mentionFallbackEvent(
   input: ExpandInput,
   latestComment: GhLatestComment | null,
 ): GitHubEvent | null {
   const user = latestComment === null ? undefined : latestComment.user
-  if (user !== undefined && user !== null && sameLogin(user.login, input.viewer.login)) return null
   let actor: Actor
   if (user === undefined) {
     actor = toActor(input.subject.node.author)
@@ -323,6 +322,8 @@ export function mentionFallbackEvent(
   } else {
     actor = { login: user.login, isBot: user.type === 'Bot' }
   }
+  // M-0
+  if (sameLogin(actor.login, input.viewer.login)) return null
   const excerpt = excerptOf(latestComment?.body)
   return {
     // domain-model.md 3. の最後の行

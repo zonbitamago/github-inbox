@@ -9,7 +9,8 @@ export interface DesktopNotificationText {
   body: string
 }
 
-const EVENT_TYPE_LABELS: Record<Language, Record<EventType, string>> = {
+/** 画面の i18n と同じであることを、契約のテスト（test/contract/desktop-notification-labels.test.ts）で確かめる（⑮ IR-30） */
+export const EVENT_TYPE_LABELS: Record<Language, Record<EventType, string>> = {
   ja: {
     review_requested: 'レビュー依頼',
     review: 'レビュー',
@@ -30,7 +31,7 @@ const EVENT_TYPE_LABELS: Record<Language, Record<EventType, string>> = {
   },
 }
 
-const REVIEW_RESULT_LABELS: Record<Language, Record<ReviewResult, string>> = {
+export const REVIEW_RESULT_LABELS: Record<Language, Record<ReviewResult, string>> = {
   ja: { approved: '承認', changes_requested: '修正依頼', commented: 'コメントのみ' },
   en: { approved: 'Approved', changes_requested: 'Changes requested', commented: 'Commented' },
 }

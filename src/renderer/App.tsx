@@ -1,9 +1,9 @@
 // 画面の切り替え（component-frontend.md 1.）。ルーターは使わず、メインから届く AppState で出す画面を1つに決める。
 // 設定を開いているか・使い始めの案内を設定から開き直しているかは画面の中だけの状態（component-frontend.md 4.）。
 // デスクトップ通知のクリック（F-08）で閉じる。開き直した案内を終えたら、メインの画面に戻る（⑭ S6b）。
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { AppState } from '../shared/ipc-contract'
-import { useT } from './i18n'
+import { useLanguage, useT } from './i18n'
 import { useMainSnapshot } from './main-store/use-main-store'
 import { KeychainNoticePage } from './pages/keychain-notice/KeychainNoticePage'
 import { MainPage } from './pages/main/MainPage'
@@ -31,9 +31,15 @@ export function selectPage(
 export function App() {
   const { loaded, loadFailed, appState, events, focusRequest } = useMainSnapshot()
   const t = useT()
+  const language = useLanguage()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [onboardingAgain, setOnboardingAgain] = useState(false)
   const [seenFocusSeq, setSeenFocusSeq] = useState(focusRequest?.seq ?? null)
+
+  // 文書の言語も表示言語に合わせる（読み上げなどのため。index.html の既定は ja。⑮ IR-09）
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
 
   // デスクトップ通知のクリックが届いたら、設定と開き直した案内を閉じて出来事の一覧に戻す（F-08）
   if (focusRequest !== null && focusRequest.seq !== seenFocusSeq) {

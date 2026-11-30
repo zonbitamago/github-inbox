@@ -135,6 +135,24 @@ describe('応答の分類（component-backend.md 6.3）', () => {
     await expect(client.get(request)).resolves.toEqual({ kind: 'failed', failure })
   })
 
+  // ⑮ IR-03: GraphQL はリポジトリごとの拒否を 200 と errors で返す。HTTP の 403・404 は問い合わせ全体のもの
+  it.each([
+    ['403（利用制限の指示なし）', 403, { 'x-ratelimit-remaining': '4000' }],
+    ['404', 404, {}],
+  ])(
+    'GraphQL の %s は、リポジトリだけの失敗ではなく GitHub の障害とする',
+    async (_name, status, headers) => {
+      const { client } = setup(() => json(status, { message: 'x' }, headers))
+      await expect(
+        client.graphql({
+          endpoint: 'graphql.test',
+          query: 'query { viewer { login } }',
+          variables: {},
+        }),
+      ).resolves.toEqual({ kind: 'failed', failure: { kind: 'github_error', status } })
+    },
+  )
+
   it('本文が JSON でなければ、想定外の応答とする', async () => {
     const { client } = setup(() => Promise.resolve(new Response('<html>', { status: 200 })))
     await expect(client.get(request)).resolves.toEqual({

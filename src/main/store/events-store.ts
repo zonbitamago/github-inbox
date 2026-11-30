@@ -111,17 +111,29 @@ export class EventsStore {
    */
   commit(change: EventsChange, now: Date): Promise<GitHubEvent[]> {
     return this.enqueue(async () => {
+      // 読み込みと同じスキーマで、保存する前に確かめる。形の違う値が1件でも入ると、次の読み込みで
+      // ファイル全体を退避することになるため、合わないものだけを除いてログに残す（I-3。⑮ IR-07）
+      let invalidEvents = 0
+      let invalidThreads = 0
       const known = new Set(this.state.events.map((event) => event.id))
       const added: GitHubEvent[] = []
       for (const event of change.events ?? []) {
         if (known.has(event.id)) continue
+        if (!GitHubEventSchema.safeParse(event).success) {
+          invalidEvents += 1
+          continue
+        }
         known.add(event.id)
         added.push(event)
       }
       const threads = { ...this.state.threads }
       for (const [id, record] of Object.entries(change.threads ?? {})) {
         if (record === null) delete threads[id]
-        else threads[id] = record
+        else if (ThreadRecordSchema.safeParse(record).success) threads[id] = record
+        else invalidThreads += 1
+      }
+      if (invalidEvents + invalidThreads > 0) {
+        this.logger.warn('store.invalid_events', { events: invalidEvents, threads: invalidThreads })
       }
       const next = withoutExpired(
         {
@@ -139,7 +151,7 @@ export class EventsStore {
     })
   }
 
-  /** 24時間ごとの削除（I-4）。消したものがあれば保存し直し、true を返す */
+  /** 1時間ごとの削除（I-4、CR-016）。消したものがあれば保存し直し、true を返す */
   purge(now: Date): Promise<boolean> {
     return this.enqueue(async () => {
       const next = withoutExpired(this.state, now)

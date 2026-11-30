@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createMemoryLogger } from '../../../test/support/memory-logger'
 import { DEFAULT_SETTINGS } from '../../shared/domain'
+import { INVOKE_CHANNELS } from '../../shared/ipc-contract'
 import { buildAppState } from '../app/app-state'
 import {
   createPusher,
@@ -12,7 +13,14 @@ import {
 const TRUSTED =
   'file:///Applications/github-inbox.app/Contents/Resources/app.asar/out/renderer/index.html'
 
-function setup(handlers: InvokeHandlers) {
+/** テストで使わないチャンネルの受け口（呼ばれたら失敗にする） */
+const unused = () => Promise.reject(new Error('このテストでは使わない'))
+// Object.fromEntries はキーと値の型を失うため。値はどのチャンネルでも reject するだけの関数
+const UNUSED_HANDLERS = Object.fromEntries(
+  INVOKE_CHANNELS.map((channel) => [channel, unused]),
+) as unknown as InvokeHandlers
+
+function setup(handlers: Partial<InvokeHandlers>) {
   const registered = new Map<
     string,
     (event: { senderFrame: { url: string } | null }, args: unknown) => Promise<unknown>
@@ -31,7 +39,7 @@ function setup(handlers: InvokeHandlers) {
   const logger = createMemoryLogger()
   registerInvokeHandlers(
     { ipcMain, isTrustedSender: createSenderCheck({ indexFileUrl: TRUSTED }), logger },
-    handlers,
+    { ...UNUSED_HANDLERS, ...handlers },
   )
   const call = (channel: string, args?: unknown, url: string | null = TRUSTED) => {
     const listener = registered.get(channel)
@@ -55,12 +63,11 @@ const state = buildAppState({
 
 // security-rules.md S-08、ipc-contract.md 1.・4.
 describe('IPC の受け口', () => {
-  it('渡した受け口だけを登録する', () => {
-    const { registered } = setup({
-      'app:getState': () => Promise.resolve(state),
-      'events:list': () => Promise.resolve([]),
-    })
-    expect([...registered.keys()]).toEqual(['app:getState', 'events:list'])
+  // ipc-contract.md 5.「2. のすべてのチャンネルに受け口があること」。受け口の型が全チャンネルを求めるので、
+  // 書き漏らすと型検査で止まる（⑮ IR-29）。登録もすべてのチャンネルに行う
+  it('2. のすべてのチャンネルに受け口を登録する', () => {
+    const { registered } = setup({})
+    expect([...registered.keys()]).toEqual([...INVOKE_CHANNELS])
   })
 
   it('本アプリの画面から頼まれたら、処理の結果を返す', async () => {

@@ -24,6 +24,12 @@ export const CORRUPT_FILE_RETENTION_DAYS = 7
 
 export const DAY_MS = 24 * 60 * 60 * 1000
 
+/**
+ * 30日を過ぎた出来事を消し、出来事の一覧の日数以内の一覧を画面に送り直す間隔（I-4、component-backend.md 7.、
+ * ipc-contract.md 3. の events:reset。CR-016。AI案）。立ち上げたままでも、日数を過ぎた出来事を一覧から外すため
+ */
+export const EVENTS_REFRESH_INTERVAL_MS = 60 * 60 * 1000
+
 /** GitHub への問い合わせの時間切れ（github-api.md 1.）。過ぎたら「つながらない」とする（component-backend.md 6.3） */
 export const GITHUB_REQUEST_TIMEOUT_MS = 30 * 1000
 

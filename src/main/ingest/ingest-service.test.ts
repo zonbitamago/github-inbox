@@ -341,6 +341,26 @@ describe('失敗したとき（component-backend.md 6.1・6.3）', () => {
     expect(context.resets).toEqual([])
   })
 
+  // ⑮ IR-03: リポジトリに限らない問い合わせの 403・404 は、理由を出さずにやり直し続けないよう GitHub の障害とする
+  it.each([403, 404])(
+    'GitHub の通知の問い合わせが %i なら、GitHub の障害として数え、2回目で github_error にする',
+    async (status) => {
+      const context = setup({
+        get: (request) =>
+          request.path.startsWith('/notifications?')
+            ? failedResult({ kind: 'not_accessible', status })
+            : undefined,
+      })
+      context.service.start(VIEWER)
+      await context.cycleDone()
+      expect(context.published.at(-1)).toEqual({ state: 'syncing' })
+      expect(context.timer.runNext()).toBe(60_000)
+      await context.cycleDone()
+      expect(context.published.at(-1)).toEqual({ state: 'github_error' })
+      expect(context.commits).toEqual([])
+    },
+  )
+
   it('401 なら止めて、認証の側に知らせる（認証し直すまで再開しない）', async () => {
     const context = setup({
       get: (request) =>

@@ -109,6 +109,7 @@ function launch(currentVersion = '1.2.0') {
     schedule: (callback, delayMs) => updateTimer.schedule(callback, delayMs),
     logger,
     publish: (update) => state.update({ update }),
+    authFailed: () => auth.expire(),
   })
   let checked: Promise<void> = Promise.resolve()
   const auth: AuthService = new AuthService({

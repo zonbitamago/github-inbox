@@ -7,6 +7,7 @@
 - 更新: 2026-11-27 デバイスフロー（OAuth App）をやめ、classic PAT だけにした（CR-007・D-031。その前の CR-006 の OAuth App の名前も、ここからは外した）
 - 更新: 2026-11-27 ⑭ S2 の前に、safeStorage の非同期版の関数の名前、`lastLaunchedVersion` を更新するときと暗号化し直すとき、キーチェーンの確かめを S7 で行うことを書いた（技術者が決めた）
 - 更新: 2026-11-30 ⑭ S7a で、キーチェーンの確認が出る時点（「続ける」を押した後）を確かめ、案内するボタンを「常に許可」にした（CR-014・D-037）
+- 更新: 2026-11-30 ⑮ で、PAT の確かめの失敗の分け方（3.）を実装に合わせて書き戻した（CR-015）
 
 ---
 
@@ -35,7 +36,7 @@ CR-007 で外した。会社が後で OAuth App を承認したら、ADR を足�
 
 | 確かめること | 失敗のとき |
 | --- | --- |
-| `GET /user` が 200 で返る | `pat_invalid` |
+| `GET /user` が 200 で返る | 401 は `pat_invalid`。つながらない・時間切れは `offline`、利用制限は `rate_limited`、それ以外（403・404・5xx・形の違う応答）は `github_error`（理由が画面で分かるように。⑭ S2。⑮ で書き戻した。CR-015） |
 | 応答の `X-OAuth-Scopes` に `repo` がある（`repo` があれば GitHub の通知 API も読める） | `pat_missing_scope`。fine-grained PAT（ヘッダーが無い）もここ |
 | OS の安全な保管場所が使える（safeStorage の `isAsyncEncryptionAvailable()`。同期版の `isEncryptionAvailable()` は Electron 45 で非推奨。ADR-004） | `encryption_unavailable`。平文では保存しない（N-05） |
 

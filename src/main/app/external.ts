@@ -3,7 +3,7 @@
 // OS の設定画面は、メインが OS ごとに決めた固定の先だけを開く（画面から URL は受け取らない。S-06）。
 // クリップボード（F-34）に書くのも、URL の検査を通したものだけ（component-backend.md 8.）。
 import { clipboard, shell } from 'electron'
-import type { Result } from '../../shared/ipc-contract'
+import type { Platform, Result } from '../../shared/ipc-contract'
 import { isGitHubUrl } from '../core/url-guard'
 
 export type Opener = (url: string) => Promise<void>
@@ -26,7 +26,7 @@ const DESKTOP_NOTIFICATION_SETTINGS_URLS = {
 } as const
 
 export function createDesktopNotificationSettingsOpener(
-  platform: 'darwin' | 'win32',
+  platform: Platform,
   open: Opener = (url) => shell.openExternal(url),
 ): () => Promise<Result<undefined>> {
   return async () => {

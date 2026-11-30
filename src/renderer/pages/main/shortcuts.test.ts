@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { shortcutOf, type Shortcut, type ShortcutKey } from './shortcuts'
+import type { Platform } from '../../../shared/ipc-contract'
 
 const key = (change: Partial<ShortcutKey>): ShortcutKey => ({
   key: '',
@@ -12,7 +13,7 @@ const key = (change: Partial<ShortcutKey>): ShortcutKey => ({
 
 // component-frontend.md 5.「キーボード」（AI案。⑮ で依頼者に見せる。DR-03）
 describe('キーボードの割り当て', () => {
-  it.each<[string, 'darwin' | 'win32', Partial<ShortcutKey>, Shortcut | undefined]>([
+  it.each<[string, Platform, Partial<ShortcutKey>, Shortcut | undefined]>([
     ['Mac: Cmd+R で PR の一覧をリロード', 'darwin', { key: 'r', metaKey: true }, 'reload'],
     ['Mac: Cmd+F で検索欄へ', 'darwin', { key: 'f', metaKey: true }, 'search'],
     ['Mac: Cmd+, で設定', 'darwin', { key: ',', metaKey: true }, 'settings'],

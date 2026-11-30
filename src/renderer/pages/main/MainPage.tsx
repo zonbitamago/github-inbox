@@ -4,7 +4,7 @@
 // デスクトップ通知がクリックされたら（ui:focusEvent。F-08）、出来事の一覧のタブに戻し、その出来事を強調する（component-frontend.md 5.）。
 // キーボード: Cmd+R（Windows は Ctrl+R）で PR の一覧をリロード、Cmd+F で今の一覧の検索欄へ、Cmd+, で設定（component-frontend.md 5.）。
 import { useEffect, useRef, useState } from 'react'
-import type { GitHubEvent } from '../../../shared/domain'
+import { DEFAULT_SETTINGS, type GitHubEvent } from '../../../shared/domain'
 import { PatPanel } from '../../features/auth/PatPanel'
 import { EventListPanel } from '../../features/event-list/EventListPanel'
 import { PrListPanel } from '../../features/pr-list/PrListPanel'
@@ -45,7 +45,7 @@ export function MainPage({
   const prsRef = useRef<HTMLDivElement>(null)
   const notice = appState === null ? null : selectIngestNotice(appState)
   const desktopNotification = appState?.desktopNotification
-  const layout = appState?.settings.layout ?? 'tabs'
+  const layout = appState?.settings.layout ?? DEFAULT_SETTINGS.layout
   const platform = appState?.appInfo.platform ?? 'darwin'
 
   // デスクトップ通知のクリックが届いたら、サインインし直す画面や PR の一覧を開いていても出来事の一覧に戻す

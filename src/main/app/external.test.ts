@@ -4,6 +4,7 @@ import {
   createGitHubOpener,
   createLinkCopier,
 } from './external'
+import type { Platform } from '../../shared/ipc-contract'
 
 function setup() {
   const opened: string[] = []
@@ -42,7 +43,7 @@ describe('OS のデスクトップ通知の設定を開く（os:openNotification
   it.each([
     ['Mac', 'darwin', 'x-apple.systempreferences:com.apple.Notifications-Settings.extension'],
     ['Windows', 'win32', 'ms-settings:notifications'],
-  ] satisfies [string, 'darwin' | 'win32', string][])(
+  ] satisfies [string, Platform, string][])(
     '%s は OS の設定の通知の画面を開く',
     async (_name, platform, url) => {
       const opened: string[] = []

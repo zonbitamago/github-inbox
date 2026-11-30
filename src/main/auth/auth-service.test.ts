@@ -3,6 +3,7 @@ import { createMemoryLogger } from '../../../test/support/memory-logger'
 import type { ViewerResult } from '../github/viewer'
 import { AuthService, type AuthServiceDeps, type AuthView } from './auth-service'
 import type { TokenLoad } from './token-store'
+import type { Platform } from '../../shared/ipc-contract'
 
 const NOW = new Date('2026-01-01T00:00:00Z')
 const TOKEN = 'test-token-not-real'
@@ -35,7 +36,7 @@ function fakeTimer() {
 function setup(
   options: {
     stored?: TokenLoad
-    platform?: 'darwin' | 'win32'
+    platform?: Platform
     lastLaunchedVersion?: string
     viewer?: ViewerResult[]
     encryptionAvailable?: boolean
@@ -250,11 +251,19 @@ describe('立ち上げ時の GET /user の失敗（component-backend.md 5.1・6.
     expect(handovers).toEqual([])
   })
 
-  it('つながらなければ offline とし、60秒ごとにやり直す', async () => {
+  // component-backend.md 6.3: つながらない・GitHub の障害は、続けて2回で画面に出す（取り込みと同じ。⑮ IR-06）
+  it('つながらなければ、1回目は取り込み中のまま、2回目で offline にする。60秒ごとにやり直す', async () => {
     const { last, timer } = await started([
+      { kind: 'failed', failure: { kind: 'offline' } },
       { kind: 'failed', failure: { kind: 'offline' } },
       VIEWER_OK,
     ])
+    expect(last()).toEqual({
+      auth: { status: 'signed_in', method: 'pat' },
+      ingest: { state: 'syncing' },
+    })
+    expect(timer.runNext()).toBe(60_000)
+    await settle()
     expect(last()).toEqual({
       auth: { status: 'signed_in', method: 'pat' },
       ingest: { state: 'offline' },
@@ -282,8 +291,15 @@ describe('立ち上げ時の GET /user の失敗（component-backend.md 5.1・6.
   it.each([
     ['GitHub の障害', { kind: 'github_error', status: 500 }],
     ['403・404', { kind: 'not_accessible', status: 403 }],
-  ] as const)('%s なら github_error とし、60秒ごとにやり直す', async (_name, failure) => {
-    const { last, timer } = await started([{ kind: 'failed', failure }, VIEWER_OK])
+  ] as const)('%s なら、2回目で github_error とし、60秒ごとにやり直す', async (_name, failure) => {
+    const { last, timer } = await started([
+      { kind: 'failed', failure },
+      { kind: 'failed', failure },
+      VIEWER_OK,
+    ])
+    expect(last()?.ingest).toEqual({ state: 'syncing' })
+    expect(timer.runNext()).toBe(60_000)
+    await settle()
     expect(last()?.ingest).toEqual({ state: 'github_error' })
     expect(timer.runNext()).toBe(60_000)
     await settle()
