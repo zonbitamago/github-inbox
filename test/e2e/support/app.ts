@@ -36,11 +36,18 @@ export interface LaunchedApp {
 
 export async function launchApp(
   github: MockGitHub,
-  options: { onboarded: boolean },
+  options: {
+    onboarded: boolean
+    /** 案内を終えた設定に重ねる（README の画面の写しで、並べ方・配色を変えるため） */
+    settings?: Partial<Settings>
+  },
 ): Promise<LaunchedApp> {
   const userData = await mkdtemp(join(tmpdir(), 'github-inbox-e2e-'))
   if (options.onboarded) {
-    await writeFile(join(userData, 'settings.json'), JSON.stringify(ONBOARDED))
+    await writeFile(
+      join(userData, 'settings.json'),
+      JSON.stringify({ ...ONBOARDED, ...options.settings }),
+    )
   }
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
