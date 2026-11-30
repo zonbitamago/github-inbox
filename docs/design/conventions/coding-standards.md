@@ -4,6 +4,7 @@
 - 入力: ADR-003・007・009〜014、[component-backend.md](../components/component-backend.md)、[component-frontend.md](../components/component-frontend.md)、[domain-model.md](../components/domain-model.md)
 - 状態: 技術者が確認済み（2026-11-26）。「AI案」と書いた項目も技術者がこの内容で確認した（道具は ADR-014 で技術者が決めた）
 - 更新: 2026-11-26 ⑫ の設計レビューを反映（DR-13・14）。2026-11-26 ⑭ S1 の後、10. の観点の多くを 9. の機械の検査に移した（技術者が決めた）
+- 更新: 2026-11-30 ⑭ S7a で、10. の Hardened Runtime・許可を 9. のテストに移し、10. と PR のひな形から外した（技術者が決めた）
 
 **機械で拾えるものは ESLint・Prettier・TypeScript・テストで CI に強制する**（設計フレーム ⑪）。一覧は 9.。人が PR で見るのは、機械に移せない 10. の観点だけにする。新しい決まりを足すときは、まず機械で確かめられないかを考え、できないときは 10. に理由を書く。
 
@@ -137,6 +138,7 @@
 | client secret をコードに置かない（security-rules.md S-16） | テスト（`coding-rules.test.ts`） |
 | npm の部品は build-plan.md 10. の表にあるものだけ（1.） | テスト（`test/config/dependencies.test.ts`）。表を直さずに部品を足すと落ちる |
 | GitHub Actions の権限・Action の SHA 固定・秘密の値・`pull_request_target`（security-rules.md S-12） | テスト（`test/config/workflows.test.ts`） |
+| 配布物の設定: アプリの識別子を変えない・Mac は ad-hoc 署名で Hardened Runtime を入れる・許可（entitlements）を足さない・Windows は利用者ごとに入れる・下書きの Release に置く（security-rules.md S-18、build-and-release.md 2.） | テスト（`test/config/electron-builder.test.ts`。⑭ S7a で 10. から移した） |
 | 上の ESLint の決まりが効いていること | テスト（`test/config/lint-rules.test.ts`。架空のコードで確かめる） |
 | 書式が Prettier のとおり（`docs/`・`*.md` は除く） | CI（`npm run format:check`。⑬ B0 から） |
 | GitHub に書き込む呼び出しが無い（REST は GET だけ、GraphQL に `mutation` が無い。`fetch` を呼ぶのは `github/client.ts` だけで、POST は GraphQL のために `client.ts` だけに許す） | テスト（`test/config/github-read-only.test.ts`。security-rules.md S-07。⑭ S2 から） |
@@ -150,12 +152,11 @@
 
 ## 10. PR のコードレビューで見るもの（機械に載せないもの）
 
-AI が作った変更は PR にし、技術者が次の観点で見てから `main` に入れる（DR-14）。PR の説明の雛形（`.github/pull_request_template.md`）に、この表をチェックリストとして置く。**機械で確かめられるものは 9. に移し、ここには残さない**（⑭ S1 の後に、色・文言・名前・HTML・Actions の権限を 9. に移した）。
+AI が作った変更は PR にし、技術者が次の観点で見てから `main` に入れる（DR-14）。PR の説明の雛形（`.github/pull_request_template.md`）に、この表をチェックリストとして置く。**機械で確かめられるものは 9. に移し、ここには残さない**（⑭ S1 の後に、色・文言・名前・HTML・Actions の権限を 9. に移した。⑭ S7a で Hardened Runtime・許可を移した）。
 
 | 観点 | 根拠 | 機械に移せない理由 |
 | --- | --- | --- |
 | 決まり（検査）の変更と、例外（`eslint-disable`）の理由が妥当 | 9. | 理由が妥当かは判断 |
 | GitHub に書き込む呼び出し・トークンの露出が無い | security-rules.md S-01・S-02 | 書き込みは S2 からテストで確かめる（S-07）。トークンがどこへ流れるかは読んで確かめる |
 | `src/main/store/` の変更で、出来事と取り込みの記録を同じ書き込みで保存している | domain-model.md 7. I-5 | テスト（`events-store.test.ts`）はあるが、テストを弱めていないかは読んで確かめる |
-| Hardened Runtime・許可（entitlements）を緩めていない | security-rules.md S-18 | 配布の設定は S7 で作る。作ったら設定を読むテストに移す |
 | 文書の追従ができている（直した文書が PR の説明にあり、中身が合っている） | 6. | 直したかどうかは一部 CI で見られる（契約・判定）が、中身が合っているかは判断 |
