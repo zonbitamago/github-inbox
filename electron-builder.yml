@@ -6,6 +6,8 @@ directories:
   buildResources: build # アプリのアイコン（build/icon.png。元の絵は build/icon.svg。build-and-release.md 6.）
 files:
   - out/** # electron-vite の出力
+  - '!out/e2e/**' # テスト用のビルド（npm run build:e2e）は入れない（test-conventions.md 4.5）
+  - '!out/e2e-results/**'
 asar: true
 
 mac:
