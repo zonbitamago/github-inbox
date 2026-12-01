@@ -13,6 +13,22 @@
   overflow-y: auto;
 }
 
+/* 左右に並べるときの、上の帯の一覧の名前（CR-020） */
+.splitHeading {
+  display: flex;
+  align-items: center;
+  font: var(--font-heading);
+}
+
+/* 上の帯の右の半分。右の一覧の左端（行の余白）に名前をそろえる（CR-020） */
+.rightHalf {
+  position: absolute;
+  inset: 0 0 0 50%;
+  display: flex;
+  align-items: stretch;
+  padding: 0 var(--space-2) 0 var(--space-4);
+}
+
 /* 左右に並べるときの上の帯の右端（設定を開くボタン。CR-018） */
 .actions {
   display: flex;

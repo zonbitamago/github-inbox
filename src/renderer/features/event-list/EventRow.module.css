@@ -35,7 +35,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
+  /* 太字は題名とタブだけ（design-system.md 1.。CR-020） */
+  font-weight: 600;
 }
 
 .time {
@@ -55,14 +56,14 @@
   font: var(--font-caption);
 }
 
-/* 出来事の種類は色を付けず、文字で出す（design-system.md 2.2） */
+/* 出来事の種類は色を付けず、普通の太さの文字で出す（design-system.md 1.・2.2。CR-020） */
 .type {
   color: var(--color-text);
-  font-weight: 600;
 }
 
+/* 青緑は使わない（design-system.md 1.。CR-020） */
 .repository {
-  color: var(--color-primary);
+  color: var(--color-text-mute);
   font: var(--font-mono);
 }
 

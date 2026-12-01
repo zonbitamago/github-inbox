@@ -10,16 +10,25 @@
   color: var(--color-text-mute);
 }
 
-.select {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: var(--font-body);
+/* 選択欄そのもの（field・plain）。検索の欄と同じ形（CR-020） */
+.box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
 }
 
-/* 丸い選択欄（一覧の絞り込み。CR-018）。狭いときは選んだ値の文字を省いて縮む */
+.select {
+  appearance: none;
+  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--font-body);
+  cursor: pointer;
+}
+
+/* 一覧の絞り込みの選択欄（CR-018・CR-020）。検索の欄と同じ形で、名前を中に書き、選んだ値の幅にする。狭いときは値の文字を省いて縮む */
 .chip {
   position: relative;
   display: inline-flex;
@@ -27,12 +36,12 @@
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-chip-border);
-  border-radius: var(--radius-full);
-  background: var(--color-chip);
-  color: var(--color-primary);
-  font: var(--font-caption);
+  padding: 0 0 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--font-body);
 }
 
 .chipLabel {
@@ -43,13 +52,13 @@
 
 .chipSelect {
   appearance: none;
+  field-sizing: content;
   min-width: 0;
-  padding: var(--space-1) var(--space-4) var(--space-1) 0;
+  padding: var(--space-1) var(--space-5) var(--space-1) 0;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-weight: 600;
   text-overflow: ellipsis;
   cursor: pointer;
 }
@@ -57,7 +66,8 @@
 /* 開く印。押せるのは選択欄なので、印は押した操作を受けない */
 .chevron {
   position: absolute;
-  right: var(--space-3);
+  right: var(--space-2);
   display: flex;
+  color: var(--color-text-mute);
   pointer-events: none;
 }

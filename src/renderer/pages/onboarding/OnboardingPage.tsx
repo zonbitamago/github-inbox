@@ -1,7 +1,8 @@
 // 使い始めの案内（component-frontend.md 3.、F-36、AC-29・41）。手順1（Mac でアプリケーションフォルダの外のときだけ）・
 // 2（サインイン）・3（GitHub の通知設定）・4（試しのデスクトップ通知）・5（終わり）を1つずつ出す。
-// 手順2〜4は戻れる。手順3・4は飛ばせる（設定の「使い始めの案内をもう一度」で戻れる）。進むボタンは、その手順でやることを
-// 済ませたら「次へ」、済ませていなければ「飛ばす」（手順1は「あとで」）（⑭ S6b。AI案）。
+// 手順2〜4は戻れる。手順3・4は飛ばせる（設定の「案内をもう一度」で戻れる）。手順3は「次へ」と控えめな「飛ばす」を並べ、
+// 「次へ」を押したら済んだにする（CR-020・D-040）。手順4の進むボタンは1つで、表示されたと分かったら「次へ」、
+// 分かる前は「飛ばす」（手順1は「あとで」）（⑭ S6b。AI案）。
 // again は設定から開き直したとき。サインインしているので手順2を出さず、終えたら onFinished でメインの画面に戻る（2026-11-27 技術者が決めた）。
 // signInOnly は、認証し直す画面（auth.status = 'signing_in'）で、手順2だけを出す（component-frontend.md 1.）。
 // 手順の部品は features/onboarding、デスクトップ通知まわりの部品は features/status にあり、ここで組む（Feature どうしは読まない）。
@@ -61,7 +62,8 @@ export function OnboardingPage({
   const titleId = useId()
   const appState = useMainSnapshot().appState
   const [index, setIndex] = useState(0)
-  const [githubSettingsOpened, setGithubSettingsOpened] = useState(false)
+  // 手順3を済ませたか（GitHub の通知設定を開いたか、「次へ」を押した。CR-020）
+  const [githubSettingsDone, setGithubSettingsDone] = useState(false)
   const [desktopNotificationConfirmed, setDesktopNotificationConfirmed] = useState(false)
 
   if (signInOnly) {
@@ -92,7 +94,7 @@ export function OnboardingPage({
   const signedIn = auth.status === 'signed_in'
   const completed = new Set<OnboardingStepId>()
   if (signedIn) completed.add('sign_in')
-  if (githubSettingsOpened) completed.add('github_settings')
+  if (githubSettingsDone) completed.add('github_settings')
   if (desktopNotificationConfirmed) completed.add('desktop_notification')
   const states = stepStates(steps, current, completed)
 
@@ -139,9 +141,17 @@ export function OnboardingPage({
             position={position}
             title={t('onboarding.githubSettings.title')}
             onBack={onBack}
-            forward={forwardFor(githubSettingsOpened)}
+            forward={{
+              label: t('onboarding.next'),
+              onClick: () => {
+                setGithubSettingsDone(true)
+                next()
+              },
+              primary: true,
+            }}
+            skip={{ label: t('onboarding.skip'), onClick: next }}
           >
-            <GitHubSettingsStep onOpened={() => setGithubSettingsOpened(true)} />
+            <GitHubSettingsStep onOpened={() => setGithubSettingsDone(true)} />
           </OnboardingStep>
         )
       case 'desktop_notification':

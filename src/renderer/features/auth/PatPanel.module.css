@@ -39,18 +39,11 @@
   gap: var(--space-2);
 }
 
-/* 番号の丸（ラベルの主色の組。design-system.md 2.2） */
+/* 番号（「1.」の文字）。左の手順の一覧の丸と見分けるため、丸にしない（CR-020） */
 .number {
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: calc(var(--space-4) + var(--space-1));
-  height: calc(var(--space-4) + var(--space-1));
-  border-radius: var(--radius-full);
-  background: var(--color-badge-primary-bg);
-  color: var(--color-badge-primary-fg);
-  font: var(--font-badge);
+  min-width: var(--space-4);
+  color: var(--color-text-mute);
 }
 
 /* 貼り付け欄と「サインイン」を横に並べる（名前は欄の上） */

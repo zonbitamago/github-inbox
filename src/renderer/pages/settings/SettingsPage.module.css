@@ -4,19 +4,28 @@
   height: 100vh;
 }
 
+/* 「＜ 戻る」（CR-020） */
+.back {
+  display: flex;
+  align-items: center;
+}
+
 .title {
   align-self: center;
   margin: 0;
   font: var(--font-title);
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  margin-left: auto;
+/* 地を面の色にし、中身を幅 720px（24px × 30）で真ん中に置く（design-system.md 6.「設定の画面」。CR-020） */
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--color-surface);
 }
 
-.body {
-  overflow-y: auto;
-  padding: 0 var(--space-5) var(--space-5);
+.content {
+  max-width: calc(var(--space-5) * 30);
+  margin: 0 auto;
+  padding: var(--space-5);
 }

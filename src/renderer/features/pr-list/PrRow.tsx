@@ -1,6 +1,7 @@
 // PR の一覧の1行（component-frontend.md 2.2 の PrRow。F-14・F-15）。
 // 状態・自分待ちの理由のラベル・タイトル・リポジトリと番号・作成者（bot の印）・更新。押すと GitHub の PR のページを開く（F-17）。
 // 並び（CR-018）: 左に印（状態と自分待ちの理由。pr-icon.ts）、1行目にタイトルと右寄せの更新、2行目に理由・リポジトリと番号・作成者・状態（文字）。
+// マージ済み・クローズの行は題名を補助の色にする（CR-020）。
 // GitHub から取った文字は文字としてだけ出す（S-05）。文字で探した語は、探す対象の文字の中で強調する（D-032）。
 import type { PullRequestItem } from '../../../shared/domain'
 import { useLanguage, useT } from '../../i18n'
@@ -28,9 +29,15 @@ export function PrRow({
   const t = useT()
   const language = useLanguage()
   const icon = prRowIcon(item)
+  // マージ済み・クローズは題名を薄くする（CR-020）
+  const finished = item.state === 'merged' || item.state === 'closed'
   return (
     <li>
-      <button type="button" className={styles.row} onClick={() => onOpen(item)}>
+      <button
+        type="button"
+        className={finished ? `${styles.row} ${styles.finished}` : styles.row}
+        onClick={() => onOpen(item)}
+      >
         <span className={styles.mark}>
           <Icon name={icon.name} tone={icon.tone} />
         </span>

@@ -170,9 +170,10 @@ describe('手順3: GitHub の通知設定', () => {
     return api
   }
 
-  it('確かめる項目を出し、設定ページを開ける。開いたら「次へ」になる', async () => {
+  it('確かめる項目を出し、設定ページを開ける。「次へ」と「飛ばす」を並べる（CR-020）', async () => {
     const api = await atStep3()
     expect(screen.getByText(/Only notify for failed workflows/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: '次へ' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '飛ばす' })).toBeTruthy()
 
     await click('GitHub の通知設定を開く')
@@ -180,12 +181,22 @@ describe('手順3: GitHub の通知設定', () => {
       channel: 'shell:openGitHub',
       args: { url: 'https://github.com/settings/notifications' },
     })
-    expect(screen.queryByRole('button', { name: '飛ばす' })).toBeNull()
     await click('次へ')
     expect(heading('試しのデスクトップ通知')).toBeTruthy()
   })
 
-  it('開けなければ理由を出し、「飛ばす」のまま', async () => {
+  // CR-020・D-040: 「次へ」を押した手順3は、設定ページを開いていなくても済んだにする
+  it.each([
+    ['次へ', 'GitHub の通知設定（済み）'],
+    ['飛ばす', '2GitHub の通知設定（飛ばした）'],
+  ])('「%s」で進むと、左の一覧の手順3は「%s」', async (button, expected) => {
+    await atStep3()
+    await click(button)
+    const list = within(screen.getByRole('navigation', { name: '使い始めの案内' }))
+    expect(list.getByText('GitHub の通知設定').parentElement?.textContent).toBe(expected)
+  })
+
+  it('開けなければ理由を出す。「飛ばす」も残る', async () => {
     await atStep3({ 'shell:openGitHub': { ok: false, error: { code: 'url_not_allowed' } } })
     await click('GitHub の通知設定を開く')
     expect(screen.getByRole('alert').textContent).toBe(
