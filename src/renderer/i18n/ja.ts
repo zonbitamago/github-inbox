@@ -5,7 +5,15 @@ export const ja = {
   'common.loadFailed': '読み込めませんでした。アプリを開き直してください。',
   'common.bot': 'bot',
   'common.all': 'すべて',
+  'app.name': 'github-inbox',
   'onboarding.title': '使い始めの案内',
+  'onboarding.stepList.applicationsFolder': 'アプリケーションフォルダ',
+  'onboarding.stepList.signIn': 'GitHub でサインイン',
+  'onboarding.stepList.githubSettings': 'GitHub の通知設定',
+  'onboarding.stepList.desktopNotification': '試しのデスクトップ通知',
+  'onboarding.stepList.finish': '準備ができました',
+  'onboarding.stepList.done': '（済み）',
+  'onboarding.stepList.skipped': '（飛ばした）',
   'onboarding.finish.title': '準備ができました',
   'onboarding.finish.signedInAs': 'サインインしたアカウント',
   'onboarding.finish.start': '使い始める',
@@ -24,12 +32,15 @@ export const ja = {
   'onboarding.githubSettings.title': 'GitHub の通知設定を確かめる',
   'onboarding.githubSettings.intro':
     'このアプリは、GitHub の通知から出来事を作ります。GitHub の通知設定が次のようになっているか確かめてください。',
-  'onboarding.githubSettings.participating':
-    '「Participating, @mentions and custom」を「on GitHub」にする（参加している会話とメンション）',
-  'onboarding.githubSettings.actions':
-    '「Actions」を「on GitHub」にする（メールだけだと、CI の結果が届きません）',
-  'onboarding.githubSettings.failedOnly':
-    '「Actions」の「Only notify for failed workflows」をオフにする（オンだと、成功した CI の結果が届きません）',
+  'onboarding.githubSettings.participating.name': 'Participating, @mentions and custom',
+  'onboarding.githubSettings.participating.reason': '参加している会話とメンション',
+  'onboarding.githubSettings.actions.name': 'Actions',
+  'onboarding.githubSettings.actions.reason': 'メールだけだと、CI の結果が届きません',
+  'onboarding.githubSettings.failedOnly.name': 'Only notify for failed workflows',
+  'onboarding.githubSettings.failedOnly.reason':
+    '「Actions」の中の項目。オンだと、成功した CI の結果が届きません',
+  'onboarding.githubSettings.onGitHub': 'on GitHub',
+  'onboarding.githubSettings.off': 'オフ',
   'onboarding.githubSettings.open': 'GitHub の通知設定を開く',
   'onboarding.githubSettings.openFailed':
     'GitHub のページを開けませんでした。もう一度押してください。',

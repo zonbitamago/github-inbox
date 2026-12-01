@@ -1,9 +1,38 @@
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+/* GitHub の通知設定で確かめる項目（design-system.md 6.。CR-019）。設定の画面のような行で並べる */
+.settings {
   margin: 0;
-  padding-left: var(--space-5);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  list-style: none;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.setting + .setting {
+  border-top: 1px solid var(--color-border);
+}
+
+.settingText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* GitHub の画面の名前（訳さない）。等幅で、画面と見比べやすくする */
+.settingName {
+  font: var(--font-mono);
+}
+
+.settingReason {
+  color: var(--color-text-mute);
+  font: var(--font-caption);
 }
 
 .account {

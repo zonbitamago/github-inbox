@@ -22,6 +22,10 @@ export type IconName =
   | 'mention'
   | 'assign'
   | 'ci'
+  | 'app'
+  | 'external'
+  | 'shield'
+  | 'back'
 
 /** アイコンの色（design-system.md 6.「行の印」）。inherit は周りの文字の色のまま */
 export type IconTone = 'inherit' | 'mute' | 'primary' | 'danger' | 'success'
@@ -98,6 +102,26 @@ const SHAPES: Record<IconName, ReactNode> = {
     </>
   ),
   ci: RING,
+  // 使い始めの案内（CR-019）
+  app: (
+    <>
+      <path d="M3 13l3-8h12l3 8v6H3z" />
+      <path d="M3 13h5l1 2h6l1-2h5" />
+    </>
+  ),
+  external: (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </>
+  ),
+  back: <path d="M15 6l-6 6 6 6" />,
 }
 
 export function Icon({
