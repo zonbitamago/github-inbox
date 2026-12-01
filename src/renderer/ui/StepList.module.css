@@ -1,0 +1,64 @@
+/* 手順の一覧（design-system.md 6.「案内の手順の一覧」。CR-019） */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text-mute);
+}
+
+.mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: 2px solid var(--color-text-mute);
+  border-radius: var(--radius-full);
+  font: var(--font-badge);
+}
+
+.done {
+  color: var(--color-text);
+}
+
+.done .mark {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.skipped {
+  color: var(--color-text);
+}
+
+.current {
+  background: var(--color-surface-selected);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.current .mark {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* 読み上げだけに出す */
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

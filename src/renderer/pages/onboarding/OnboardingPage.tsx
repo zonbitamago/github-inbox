@@ -5,28 +5,48 @@
 // again は設定から開き直したとき。サインインしているので手順2を出さず、終えたら onFinished でメインの画面に戻る（2026-11-27 技術者が決めた）。
 // signInOnly は、認証し直す画面（auth.status = 'signing_in'）で、手順2だけを出す（component-frontend.md 1.）。
 // 手順の部品は features/onboarding、デスクトップ通知まわりの部品は features/status にあり、ここで組む（Feature どうしは読まない）。
-import { useState } from 'react'
+// 形は、左に手順の一覧、右に今の手順（CR-019・D-039）。手順が1つの signInOnly は真ん中のカード。
+import { useId, useState } from 'react'
 import { PatPanel } from '../../features/auth/PatPanel'
 import { FinishStep } from '../../features/onboarding/FinishStep'
 import { GitHubSettingsStep } from '../../features/onboarding/GitHubSettingsStep'
 import { OnboardingStep, type StepForward } from '../../features/onboarding/OnboardingStep'
 import { SignedInAs } from '../../features/onboarding/SignedInAs'
+import { onboardingSteps, stepStates, type OnboardingStepId } from '../../features/onboarding/steps'
 import { DesktopNotificationCheck } from '../../features/status/DesktopNotificationCheck'
 import { MoveToApplicationsFolderButton } from '../../features/status/MoveToApplicationsFolderButton'
+import type { MessageKey } from '../../i18n'
 import { useT } from '../../i18n'
 import { useMainSnapshot } from '../../main-store/use-main-store'
+import { Card } from '../../ui/Card'
+import { Icon } from '../../ui/Icon'
+import { StepList } from '../../ui/StepList'
 import { TitleBar } from '../../ui/TitleBar'
+import { WindowDragArea } from '../../ui/WindowDragArea'
 import styles from './OnboardingPage.module.css'
 
-type StepId =
-  'applications_folder' | 'sign_in' | 'github_settings' | 'desktop_notification' | 'finish'
-
 /** 戻れる手順（component-frontend.md 3.） */
-const CAN_GO_BACK: ReadonlySet<StepId> = new Set([
+const CAN_GO_BACK: ReadonlySet<OnboardingStepId> = new Set([
   'sign_in',
   'github_settings',
   'desktop_notification',
 ])
+
+/** 左の一覧での手順の短い名前 */
+function stepLabel(step: OnboardingStepId): MessageKey {
+  switch (step) {
+    case 'applications_folder':
+      return 'onboarding.stepList.applicationsFolder'
+    case 'sign_in':
+      return 'onboarding.stepList.signIn'
+    case 'github_settings':
+      return 'onboarding.stepList.githubSettings'
+    case 'desktop_notification':
+      return 'onboarding.stepList.desktopNotification'
+    case 'finish':
+      return 'onboarding.stepList.finish'
+  }
+}
 
 export function OnboardingPage({
   signInOnly = false,
@@ -38,6 +58,7 @@ export function OnboardingPage({
   onFinished?: () => void
 }) {
   const t = useT()
+  const titleId = useId()
   const appState = useMainSnapshot().appState
   const [index, setIndex] = useState(0)
   const [githubSettingsOpened, setGithubSettingsOpened] = useState(false)
@@ -45,29 +66,35 @@ export function OnboardingPage({
 
   if (signInOnly) {
     return (
-      <>
+      <div className={styles.single}>
         <TitleBar macOnly />
-        <main className={styles.page}>
-          <PatPanel title="auth.signIn.again" />
+        <main className={styles.cardMain}>
+          <Card>
+            <PatPanel title="auth.signIn.again" />
+          </Card>
         </main>
-      </>
+      </div>
     )
   }
   if (appState === null) return null
 
   const { auth, appInfo } = appState
-  const steps: StepId[] = []
-  if (appInfo.platform === 'darwin' && appInfo.inApplicationsFolder === false) {
-    steps.push('applications_folder')
-  }
-  if (!again) steps.push('sign_in')
-  steps.push('github_settings', 'desktop_notification', 'finish')
+  const steps = onboardingSteps({
+    platform: appInfo.platform,
+    inApplicationsFolder: appInfo.inApplicationsFolder,
+    again,
+  })
   const current = Math.min(index, steps.length - 1)
   const step = steps[current] ?? 'finish'
   const next = () => setIndex(current + 1)
   const position = { current: current + 1, total: steps.length }
   const onBack = current > 0 && CAN_GO_BACK.has(step) ? () => setIndex(current - 1) : undefined
   const signedIn = auth.status === 'signed_in'
+  const completed = new Set<OnboardingStepId>()
+  if (signedIn) completed.add('sign_in')
+  if (githubSettingsOpened) completed.add('github_settings')
+  if (desktopNotificationConfirmed) completed.add('desktop_notification')
+  const states = stepStates(steps, current, completed)
 
   const forwardFor = (done: boolean): StepForward =>
     done
@@ -147,13 +174,37 @@ export function OnboardingPage({
   }
 
   return (
-    <>
-      {/* Mac はタイトルバーを隠しているため、上の帯の代わりを置く（窓を掴んで動かせるように。CR-018） */}
-      <TitleBar macOnly />
-      <main className={styles.page}>
-        <h1 className={styles.title}>{t('onboarding.title')}</h1>
+    <div className={styles.layout}>
+      <nav className={styles.rail} aria-labelledby={titleId}>
+        {/* Mac はタイトルバーを隠しているため、上端を掴んで窓を動かせるようにする（信号のボタンはここに乗る。CR-018・CR-019） */}
+        <WindowDragArea />
+        <div className={styles.brand}>
+          <span className={styles.mark}>
+            <Icon name="app" />
+          </span>
+          <div>
+            <p className={styles.appName}>{t('app.name')}</p>
+            <h1 id={titleId} className={styles.title}>
+              {t('onboarding.title')}
+            </h1>
+          </div>
+        </div>
+        <StepList
+          items={steps.map((id, i) => ({
+            key: id,
+            label: t(stepLabel(id)),
+            state: states[i] ?? 'upcoming',
+          }))}
+          stateLabels={{
+            done: t('onboarding.stepList.done'),
+            skipped: t('onboarding.stepList.skipped'),
+          }}
+        />
+      </nav>
+      <main className={styles.main}>
+        <WindowDragArea />
         {body()}
       </main>
-    </>
+    </div>
   )
 }

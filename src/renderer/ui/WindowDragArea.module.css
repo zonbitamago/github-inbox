@@ -1,0 +1,11 @@
+/* 掴んで窓を動かす場所（CR-019）。Mac だけ、上の帯（space-toolbar）の高さで出す */
+.area {
+  display: none;
+}
+
+:global(html[data-platform='darwin']) .area {
+  display: block;
+  flex: none;
+  height: var(--space-toolbar);
+  -webkit-app-region: drag;
+}
