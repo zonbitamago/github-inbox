@@ -1,12 +1,15 @@
+/* キーチェーンの案内（手順が1つの画面。真ん中のカード。CR-019） */
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  height: 100vh;
 }
 
-.page p {
-  margin: 0;
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .title {

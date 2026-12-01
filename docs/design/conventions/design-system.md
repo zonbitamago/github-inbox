@@ -131,6 +131,8 @@ CSS の変数として `src/renderer/styles/tokens.css` に置く。ライトと
 | 新しい版（F-31） | 帯。地は `color-badge-primary-bg`、文字は `color-badge-primary-fg` |
 | 行の印 | 行の左に 16px のアイコン。色は意味の色だけ（下の表） |
 | アイコン | 線で描いた SVG を `ui/Icon` に直接書く（部品は足さない）。色は `currentColor`。文字の無いボタン（設定）は読み上げの名前を付ける。リロード・コピーはアイコンと文字の両方を出す |
+| 案内の手順の一覧（`ui/StepList`。CR-019） | 左の列（地は `color-toolbar`、右に `color-toolbar-border` の線）に並べる。済ませた手順は `color-primary` の丸にチェック、飛ばした手順は `color-text-mute` の輪に番号で文字は `color-text`、今の手順は地を `color-surface-selected` にして文字を太字・輪を `color-primary`、この後の手順は `color-text-mute` の輪と文字。読み上げでは今の手順に `aria-current="step"`、済ませた・飛ばしたことを文字で添える |
+| 手順が1つの画面（`ui/Card`。CR-019） | 地を `color-surface` にし、真ん中に `color-bg` のカード（`color-border` の線・`radius-lg`・`shadow-1`） |
 
 行の印（`ui/Icon` の名前と色）:
 
@@ -167,3 +169,4 @@ CSS の変数として `src/renderer/styles/tokens.css` に置く。ライトと
 | 2026-11-27 | 2. に、設定で選んだ画面の配色が `prefers-color-scheme` に効く仕組みを書いた。トークンの名前と値は変えていない | CR-012・D-034 | 全画面 |
 | 2026-11-30 | 5. に 1px・2px の例外を、6. に読み込み中を文字で出すことを、4. に使っていないトークンを書いた。トークンの名前と値は変えていない | ⑮ の統合レビュー（integration-review.md IR-26・IR-27） | 文書だけ |
 | 2026-12-01 | v1（B2 ティール）。方向（1.）、色の全部の値、`font-badge` の行間を変えた。`color-toolbar`・`color-toolbar-border`・`color-toolbar-hover`・`color-chip`・`color-chip-border`・`space-toolbar`・`space-window-controls`・`radius-full` を足した。アイコンを使うことにし（6.）、出来事の種類と PR の状態をラベルから文字にした（2.2） | CR-018・D-038（受け入れの期間中に依頼者が見本から選んだ） | 全画面 |
+| 2026-12-01 | 6. に、使い始めの案内の手順の一覧と、手順が1つの画面のカードの見せ方を足した。トークンの名前と値は変えていない | CR-019・D-039（受け入れの期間中に依頼者が見本から選んだ） | 使い始めの案内・認証し直す画面・キーチェーンの案内 |

@@ -1,10 +1,60 @@
-.page {
-  padding: var(--space-5);
+/* 使い始めの案内（design-system.md 6.。CR-019・D-039）。左に手順の一覧、右に今の手順 */
+.layout {
+  display: flex;
+  height: 100vh;
+}
+
+/* 左の列（上の帯と同じ地。Mac は信号のボタンがこの上端に乗る） */
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* 24px × 10 = 240px */
+  width: calc(var(--space-5) * 10);
+  padding: 0 var(--space-2) var(--space-4);
+  overflow-y: auto;
+  border-right: 1px solid var(--color-toolbar-border);
+  background: var(--color-toolbar);
+  -webkit-app-region: no-drag;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2);
+}
+
+/* アプリの印（主色の角丸の四角に、受け取り箱） */
+.mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-4) * 2);
+  height: calc(var(--space-4) * 2);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.appName {
+  margin: 0;
+  font: var(--font-heading);
 }
 
 .title {
-  margin: 0 0 var(--space-3);
-  font: var(--font-title);
+  margin: 0;
+  color: var(--color-text-mute);
+  font: var(--font-caption);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .row {
@@ -17,4 +67,18 @@
 .note {
   color: var(--color-text-mute);
   font: var(--font-caption);
+}
+
+/* 手順が1つの画面（認証し直す。CR-019） */
+.single {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.cardMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }

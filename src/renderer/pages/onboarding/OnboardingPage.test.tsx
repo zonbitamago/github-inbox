@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -73,6 +73,33 @@ describe('手順の並び', () => {
     // 手順3からは、その前の手順1に戻れる
     await click('戻る')
     expect(heading('アプリケーションフォルダへ移す')).toBeTruthy()
+  })
+
+  // design-system.md 6.「案内の手順の一覧」（CR-019）
+  it('左の一覧で、今の手順と、済ませた・飛ばした手順が分かる', async () => {
+    await renderPage(firstRun({ inApplicationsFolder: false }))
+    const list = within(screen.getByRole('navigation', { name: '使い始めの案内' }))
+    // サインインしている（firstRun）ので、手順2は今より後でも「済み」（チェックの印で、番号は出さない）
+    expect(list.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '1アプリケーションフォルダ',
+      'GitHub でサインイン（済み）',
+      '3GitHub の通知設定',
+      '4試しのデスクトップ通知',
+      '5準備ができました',
+    ])
+    // 手順1を「あとで」にし、サインインしている手順2から次へ進む
+    await click('あとで')
+    await click('次へ')
+    const current = list
+      .getAllByRole('listitem')
+      .find((item) => item.getAttribute('aria-current') === 'step')
+    expect(current?.textContent).toBe('3GitHub の通知設定')
+    expect(list.getByText('アプリケーションフォルダ').parentElement?.textContent).toBe(
+      '1アプリケーションフォルダ（飛ばした）',
+    )
+    expect(list.getByText('GitHub でサインイン').parentElement?.textContent).toBe(
+      'GitHub でサインイン（済み）',
+    )
   })
 
   it('英語のときは英語で出す（F-26）', async () => {
