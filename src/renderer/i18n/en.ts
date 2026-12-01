@@ -6,7 +6,15 @@ export const en: Record<keyof typeof ja, string> = {
   'common.loadFailed': 'Could not load. Please reopen the app.',
   'common.bot': 'bot',
   'common.all': 'All',
+  'app.name': 'github-inbox',
   'onboarding.title': 'Getting started',
+  'onboarding.stepList.applicationsFolder': 'Applications folder',
+  'onboarding.stepList.signIn': 'Sign in to GitHub',
+  'onboarding.stepList.githubSettings': 'GitHub notification settings',
+  'onboarding.stepList.desktopNotification': 'Test desktop notification',
+  'onboarding.stepList.finish': 'All set',
+  'onboarding.stepList.done': ' (done)',
+  'onboarding.stepList.skipped': ' (skipped)',
   'onboarding.finish.title': 'You are all set',
   'onboarding.finish.signedInAs': 'Signed in as',
   'onboarding.finish.start': 'Start',
@@ -25,12 +33,15 @@ export const en: Record<keyof typeof ja, string> = {
   'onboarding.githubSettings.title': 'Check your GitHub notification settings',
   'onboarding.githubSettings.intro':
     'This app builds events from your GitHub notifications. Check that your GitHub notification settings are as follows.',
-  'onboarding.githubSettings.participating':
-    'Set "Participating, @mentions and custom" to "on GitHub" (conversations you join and mentions)',
-  'onboarding.githubSettings.actions':
-    'Set "Actions" to "on GitHub" (with email only, CI results do not arrive)',
-  'onboarding.githubSettings.failedOnly':
-    'Turn off "Only notify for failed workflows" under "Actions" (when on, successful CI results do not arrive)',
+  'onboarding.githubSettings.participating.name': 'Participating, @mentions and custom',
+  'onboarding.githubSettings.participating.reason': 'Conversations you join and mentions',
+  'onboarding.githubSettings.actions.name': 'Actions',
+  'onboarding.githubSettings.actions.reason': 'With email only, CI results do not arrive',
+  'onboarding.githubSettings.failedOnly.name': 'Only notify for failed workflows',
+  'onboarding.githubSettings.failedOnly.reason':
+    'An option under "Actions". When on, successful CI results do not arrive',
+  'onboarding.githubSettings.onGitHub': 'on GitHub',
+  'onboarding.githubSettings.off': 'Off',
   'onboarding.githubSettings.open': 'Open GitHub notification settings',
   'onboarding.githubSettings.openFailed': 'Could not open the GitHub page. Please try again.',
   'onboarding.desktopNotification.title': 'Test desktop notification',
