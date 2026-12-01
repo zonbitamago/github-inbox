@@ -1,12 +1,15 @@
 // PR の一覧の1行（component-frontend.md 2.2 の PrRow。F-14・F-15）。
 // 状態・自分待ちの理由のラベル・タイトル・リポジトリと番号・作成者（bot の印）・更新。押すと GitHub の PR のページを開く（F-17）。
+// 並び（CR-018）: 左に印（状態と自分待ちの理由。pr-icon.ts）、1行目にタイトルと右寄せの更新、2行目に理由・リポジトリと番号・作成者・状態（文字）。
 // GitHub から取った文字は文字としてだけ出す（S-05）。文字で探した語は、探す対象の文字の中で強調する（D-032）。
 import type { PullRequestItem } from '../../../shared/domain'
 import { useLanguage, useT } from '../../i18n'
 import { formatDateTime, formatRelativeTime } from '../../i18n/format'
 import { Badge } from '../../ui/Badge'
 import { HighlightedText } from '../../ui/HighlightedText'
+import { Icon } from '../../ui/Icon'
 import { repositoryLabel } from './filter-prs'
+import { prRowIcon } from './pr-icon'
 import { waitingReasonTone } from './reason-badge'
 import styles from './PrRow.module.css'
 
@@ -24,23 +27,31 @@ export function PrRow({
 }) {
   const t = useT()
   const language = useLanguage()
+  const icon = prRowIcon(item)
   return (
     <li>
       <button type="button" className={styles.row} onClick={() => onOpen(item)}>
-        <span className={styles.head}>
-          <Badge>{t(`prState.${item.state}`)}</Badge>
+        <span className={styles.mark}>
+          <Icon name={icon.name} tone={icon.tone} />
+        </span>
+        <span className={styles.title}>
+          <HighlightedText text={item.title} words={words} />
+        </span>
+        <time
+          className={styles.time}
+          dateTime={item.updatedAt}
+          title={formatDateTime(item.updatedAt, language)}
+        >
+          {formatRelativeTime(item.updatedAt, now, language)}
+        </time>
+        <span className={styles.meta}>
           {/* 理由は表示の順（business-data.md 2.5）でメインから届く */}
           {item.waitingReasons.map((reason) => (
             <Badge key={reason} tone={waitingReasonTone(reason)}>
               {t(`waitingReason.${reason}`)}
             </Badge>
           ))}
-          <span className={styles.title}>
-            <HighlightedText text={item.title} words={words} />
-          </span>
-        </span>
-        <span className={styles.meta}>
-          <span>
+          <span className={styles.repository}>
             <HighlightedText text={repositoryLabel(item)} words={words} />
           </span>
           <span className={styles.author}>
@@ -49,9 +60,7 @@ export function PrRow({
             </span>
             {item.author.isBot && <Badge>{t('common.bot')}</Badge>}
           </span>
-          <time dateTime={item.updatedAt} title={formatDateTime(item.updatedAt, language)}>
-            {formatRelativeTime(item.updatedAt, now, language)}
-          </time>
+          <span>{t(`prState.${item.state}`)}</span>
         </span>
       </button>
     </li>

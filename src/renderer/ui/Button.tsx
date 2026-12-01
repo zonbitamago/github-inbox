@@ -1,31 +1,41 @@
 import type { ReactNode } from 'react'
+import { Icon, type IconName } from './Icon'
 import styles from './Button.module.css'
 
 /**
- * ボタン（component-frontend.md 2.3）。文字だけで、アイコンは使わない（design-system.md 6.）。
- * primary は主な操作（1つの画面に1つ）、secondary はそれ以外。送信は form の onSubmit で受ける
+ * ボタン（component-frontend.md 2.3）。文字は必ず出し、アイコンは文字の前に添えるだけ（design-system.md 6.。CR-018）。
+ * primary は主な操作（1つの画面に1つ）、secondary はそれ以外。ghost は一覧の中の小さな操作（リンクのコピー・リロードなど）。
+ * 送信は form の onSubmit で受ける
  */
 export function Button({
   children,
   onClick,
   variant = 'secondary',
+  icon,
   disabled = false,
   submit = false,
 }: {
   children: ReactNode
   onClick?: () => void
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'secondary' | 'ghost'
+  icon?: IconName
   disabled?: boolean
   submit?: boolean
 }) {
-  const className = variant === 'primary' ? styles.primary : styles.secondary
+  const className = styles[variant]
+  const content = (
+    <>
+      {icon === undefined ? null : <Icon name={icon} />}
+      {children}
+    </>
+  )
   return submit ? (
     <button type="submit" className={className} disabled={disabled}>
-      {children}
+      {content}
     </button>
   ) : (
     <button type="button" className={className} onClick={onClick} disabled={disabled}>
-      {children}
+      {content}
     </button>
   )
 }

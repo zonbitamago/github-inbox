@@ -1,0 +1,16 @@
+/* アイコンだけのボタン（design-system.md 2.1・6.。CR-018）。上の帯の中に置く */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-toolbar-hover);
+}

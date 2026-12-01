@@ -1,0 +1,34 @@
+/* アイコン（design-system.md 4.・6.） */
+.icon {
+  flex: none;
+}
+
+.md {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.sm {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.inherit {
+  color: inherit;
+}
+
+.mute {
+  color: var(--color-text-mute);
+}
+
+.primary {
+  color: var(--color-primary);
+}
+
+.danger {
+  color: var(--color-danger);
+}
+
+.success {
+  color: var(--color-success);
+}

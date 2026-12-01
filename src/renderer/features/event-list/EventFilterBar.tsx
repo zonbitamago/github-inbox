@@ -27,12 +27,14 @@ export function EventFilterBar({
     <div role="search" aria-label={t('eventList.filter.label')} className={styles.bar}>
       <div className={styles.text}>
         <TextInput
+          variant="search"
           label={t('eventList.filter.text')}
           value={filter.text}
           onChange={(text) => onChange({ ...filter, text })}
         />
       </div>
       <Select
+        variant="chip"
         label={t('eventList.filter.type')}
         value={filter.type ?? ALL}
         options={[
@@ -42,6 +44,7 @@ export function EventFilterBar({
         onChange={(value) => onChange({ ...filter, type: isEventType(value) ? value : undefined })}
       />
       <Select
+        variant="chip"
         label={t('eventList.filter.repository')}
         value={filter.repository ?? ALL}
         options={[
@@ -51,9 +54,9 @@ export function EventFilterBar({
         onChange={(value) => onChange({ ...filter, repository: value === ALL ? undefined : value })}
       />
       {isFiltering(filter) ? (
-        <div className={styles.clear}>
-          <Button onClick={() => onChange(NO_FILTER)}>{t('eventList.filter.clear')}</Button>
-        </div>
+        <Button variant="ghost" onClick={() => onChange(NO_FILTER)}>
+          {t('eventList.filter.clear')}
+        </Button>
       ) : null}
     </div>
   )

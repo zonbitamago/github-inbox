@@ -15,6 +15,7 @@ import { DesktopNotificationCheck } from '../../features/status/DesktopNotificat
 import { MoveToApplicationsFolderButton } from '../../features/status/MoveToApplicationsFolderButton'
 import { useT } from '../../i18n'
 import { useMainSnapshot } from '../../main-store/use-main-store'
+import { TitleBar } from '../../ui/TitleBar'
 import styles from './OnboardingPage.module.css'
 
 type StepId =
@@ -44,9 +45,12 @@ export function OnboardingPage({
 
   if (signInOnly) {
     return (
-      <main className={styles.page}>
-        <PatPanel title="auth.signIn.again" />
-      </main>
+      <>
+        <TitleBar macOnly />
+        <main className={styles.page}>
+          <PatPanel title="auth.signIn.again" />
+        </main>
+      </>
     )
   }
   if (appState === null) return null
@@ -143,9 +147,13 @@ export function OnboardingPage({
   }
 
   return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>{t('onboarding.title')}</h1>
-      {body()}
-    </main>
+    <>
+      {/* Mac はタイトルバーを隠しているため、上の帯の代わりを置く（窓を掴んで動かせるように。CR-018） */}
+      <TitleBar macOnly />
+      <main className={styles.page}>
+        <h1 className={styles.title}>{t('onboarding.title')}</h1>
+        {body()}
+      </main>
+    </>
   )
 }
