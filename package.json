@@ -1,6 +1,6 @@
 {
   "name": "github-inbox",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "自分に関わる GitHub の通知と、自分に関連する PR の一覧を見るデスクトップアプリ",
   "license": "MIT",
