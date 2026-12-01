@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useT } from '../../i18n'
 import { useInvoke } from '../../main-store/use-main-store'
 import { Button } from '../../ui/Button'
+import { TitleBar } from '../../ui/TitleBar'
 import styles from './KeychainNoticePage.module.css'
 
 export function KeychainNoticePage() {
@@ -27,19 +28,23 @@ export function KeychainNoticePage() {
   }
 
   return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>{t('keychainNotice.title')}</h1>
-      <p>{t('keychainNotice.body')}</p>
-      <div>
-        <Button variant="primary" onClick={() => void proceed()} disabled={busy}>
-          {t('keychainNotice.continue')}
-        </Button>
-      </div>
-      {failed ? (
-        <p role="alert" className={styles.error}>
-          {t('keychainNotice.failed')}
-        </p>
-      ) : null}
-    </main>
+    <>
+      {/* Mac はタイトルバーを隠しているため、上の帯の代わりを置く（CR-018） */}
+      <TitleBar macOnly />
+      <main className={styles.page}>
+        <h1 className={styles.title}>{t('keychainNotice.title')}</h1>
+        <p>{t('keychainNotice.body')}</p>
+        <div>
+          <Button variant="primary" onClick={() => void proceed()} disabled={busy}>
+            {t('keychainNotice.continue')}
+          </Button>
+        </div>
+        {failed ? (
+          <p role="alert" className={styles.error}>
+            {t('keychainNotice.failed')}
+          </p>
+        ) : null}
+      </main>
+    </>
   )
 }

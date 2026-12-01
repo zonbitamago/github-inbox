@@ -31,12 +31,14 @@ export function PrFilterBar({
     <div role="search" aria-label={t('prList.filter.label')} className={styles.bar}>
       <div className={styles.text}>
         <TextInput
+          variant="search"
           label={t('prList.filter.text')}
           value={filter.text}
           onChange={(text) => onChange({ ...filter, text })}
         />
       </div>
       <Select
+        variant="chip"
         label={t('prList.filter.state')}
         value={filter.state ?? ALL}
         options={[
@@ -46,6 +48,7 @@ export function PrFilterBar({
         onChange={(value) => onChange({ ...filter, state: isState(value) ? value : undefined })}
       />
       <Select
+        variant="chip"
         label={t('prList.filter.repository')}
         value={filter.repository ?? ALL}
         options={[
@@ -55,6 +58,7 @@ export function PrFilterBar({
         onChange={(value) => onChange({ ...filter, repository: value === ALL ? undefined : value })}
       />
       <Select
+        variant="chip"
         label={t('prList.filter.reason')}
         value={filter.reason ?? ALL}
         options={[
@@ -68,9 +72,9 @@ export function PrFilterBar({
         onChange={(value) => onChange({ ...filter, reason: isReason(value) ? value : undefined })}
       />
       {isFiltering(filter) ? (
-        <div className={styles.clear}>
-          <Button onClick={() => onChange(NO_FILTER)}>{t('prList.filter.clear')}</Button>
-        </div>
+        <Button variant="ghost" onClick={() => onChange(NO_FILTER)}>
+          {t('prList.filter.clear')}
+        </Button>
       ) : null}
     </div>
   )

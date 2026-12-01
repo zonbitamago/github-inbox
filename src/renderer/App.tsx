@@ -41,6 +41,13 @@ export function App() {
     document.documentElement.lang = language
   }, [language])
 
+  // Mac はタイトルバーを隠しているため、上の帯の左に信号のボタンの分を空ける（ui/TitleBar の CSS が見る。CR-018）
+  const platform = appState?.appInfo.platform
+  useEffect(() => {
+    if (platform === undefined) return
+    document.documentElement.dataset['platform'] = platform
+  }, [platform])
+
   // デスクトップ通知のクリックが届いたら、設定と開き直した案内を閉じて出来事の一覧に戻す（F-08）
   if (focusRequest !== null && focusRequest.seq !== seenFocusSeq) {
     setSeenFocusSeq(focusRequest.seq)

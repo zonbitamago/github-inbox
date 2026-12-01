@@ -41,11 +41,14 @@ function errorMessage(code: IpcErrorCode): MessageKey {
 export function PrListPanel({
   prList,
   status,
+  showHeading = true,
 }: {
   /** 最後に取った一覧。まだ取っていなければ null */
   prList: PrListSnapshot | null
   /** 取得の状況（AppState.prList） */
   status: AppState['prList']
+  /** 見出し（「PR」）を見せる。タブで切り替えるときはタブが名前を示すので、見た目だけ隠す（CR-018） */
+  showHeading?: boolean
 }) {
   const t = useT()
   const language = useLanguage()
@@ -121,37 +124,56 @@ export function PrListPanel({
 
   return (
     <section className={styles.panel} aria-labelledby="pr-list-title">
-      <div className={styles.header}>
-        <h2 id="pr-list-title" className={styles.heading}>
-          {t('prList.title')}
-        </h2>
-        {prList === null ? null : (
-          <span className={styles.meta}>
-            <span>
-              {t('prList.period')} {formatDays(prList.periodDays, language)}
-            </span>
-            <span>
-              {t('prList.fetchedAt')}{' '}
-              <time dateTime={prList.fetchedAt} title={formatDateTime(prList.fetchedAt, language)}>
-                {formatRelativeTime(prList.fetchedAt, now, language)}
-              </time>
-            </span>
-          </span>
-        )}
-        {/* 読み上げに知らせるため、取得中の表示の入れ物は常に置く */}
-        <span role="status" className={styles.loading}>
-          {status.loading ? t('prList.loading') : ''}
-        </span>
-        <Button onClick={() => void reload()}>{t('prList.reload')}</Button>
-      </div>
       <PrFilterBar filter={filter} repositories={repositories} onChange={changeFilter} />
-      <div className={styles.actions}>
-        <Button disabled={visible.length === 0} onClick={() => void copyLinks()}>
-          {t('prList.copyLinks')}
-        </Button>
-        <span role="status" className={styles.copied}>
-          {copied === undefined ? '' : fillMessage(t('prList.copied'), { count: copied })}
-        </span>
+      {/* 見出し・期間・取得の時刻を1行の小さな文字にし、同じ行の右にコピーとリロードを置く（CR-018）。
+          見出しはタブで切り替えるときはタブが名前を示すので、見た目だけ隠す（読み上げには残す） */}
+      <div className={styles.header}>
+        <div className={styles.summary}>
+          <h2
+            id="pr-list-title"
+            className={showHeading ? styles.heading : `${styles.heading} ${styles.hidden}`}
+          >
+            {t('prList.title')}
+          </h2>
+          {prList === null ? null : (
+            <span className={styles.meta}>
+              <span>
+                {t('prList.period')} {formatDays(prList.periodDays, language)}
+              </span>
+              <span>
+                {t('prList.fetchedAt')}{' '}
+                <time
+                  dateTime={prList.fetchedAt}
+                  title={formatDateTime(prList.fetchedAt, language)}
+                >
+                  {formatRelativeTime(prList.fetchedAt, now, language)}
+                </time>
+              </span>
+            </span>
+          )}
+          {/* 読み上げに知らせるため、取得中の表示の入れ物は常に置く */}
+          <span role="status" className={styles.status}>
+            {status.loading ? t('prList.loading') : ''}
+          </span>
+        </div>
+        <div className={styles.actions}>
+          <span className={styles.copy}>
+            <span role="status" className={styles.status}>
+              {copied === undefined ? '' : fillMessage(t('prList.copied'), { count: copied })}
+            </span>
+            <Button
+              variant="ghost"
+              icon="copy"
+              disabled={visible.length === 0}
+              onClick={() => void copyLinks()}
+            >
+              {t('prList.copyLinks')}
+            </Button>
+          </span>
+          <Button variant="ghost" icon="reload" onClick={() => void reload()}>
+            {t('prList.reload')}
+          </Button>
+        </div>
       </div>
       {error === undefined ? null : (
         <p role="alert" className={styles.error}>
