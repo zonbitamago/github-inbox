@@ -85,7 +85,8 @@ test('設定で画面の配色と言語を変えると、すぐに効く', async
   launched = await launchApp(github, { onboarded: true })
   const { page } = launched
   await signIn(page)
-  await page.getByRole('button', { name: '設定' }).click()
+  // 名前は完全一致で探す（一覧が先に出ると、題名に「設定」を含む出来事の行にも当たるため）
+  await page.getByRole('button', { name: '設定', exact: true }).click()
 
   await page.getByRole('combobox', { name: '画面の配色' }).selectOption('dark')
   // 画面の prefers-color-scheme が、メインが入れた外観（nativeTheme.themeSource）に従う（CR-012）。
