@@ -1,7 +1,9 @@
+/* 出来事の一覧の1行（CR-018）。左に印、1行目にタイトルと右寄せの時刻、2行目に種類・結果・リポジトリと番号・誰が、3行目に抜粋 */
 .row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: var(--space-4) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
   width: 100%;
   padding: var(--space-2) var(--space-4);
   border: 0;
@@ -23,25 +25,45 @@
   background: var(--color-surface-selected);
 }
 
-.head {
+.mark {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
+  grid-row: 1;
 }
 
 .title {
+  grid-row: 1;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.time {
+  grid-row: 1;
+  color: var(--color-text-mute);
+  font: var(--font-caption);
   white-space: nowrap;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  grid-column: 2 / 4;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
   color: var(--color-text-mute);
   font: var(--font-caption);
+}
+
+/* 出来事の種類は色を付けず、文字で出す（design-system.md 2.2） */
+.type {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.repository {
+  color: var(--color-primary);
+  font: var(--font-mono);
 }
 
 .actor {
@@ -51,6 +73,7 @@
 }
 
 .excerpt {
+  grid-column: 2 / 4;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

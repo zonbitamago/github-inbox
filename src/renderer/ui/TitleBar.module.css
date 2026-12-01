@@ -1,0 +1,33 @@
+/* 上の帯（design-system.md 2.1・4.。CR-018） */
+.bar {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-height: var(--space-toolbar);
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-bottom: 1px solid var(--color-toolbar-border);
+  background: var(--color-toolbar);
+  color: var(--color-text);
+  user-select: none;
+  /* 帯を掴んで窓を動かす（Mac はタイトルバーを隠しているため） */
+  -webkit-app-region: drag;
+}
+
+/* 押せるものは、掴んで動かす場所から外す */
+.bar :is(button, select, input, a, label) {
+  -webkit-app-region: no-drag;
+}
+
+/* Mac は左に信号のボタンの分を空ける */
+:global(html[data-platform='darwin']) .bar {
+  padding-left: var(--space-window-controls);
+}
+
+.macOnly {
+  display: none;
+}
+
+:global(html[data-platform='darwin']) .macOnly {
+  display: flex;
+}

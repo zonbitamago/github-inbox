@@ -114,8 +114,16 @@ describe('PR の一覧の1行（F-14・F-15、component-frontend.md 2.2）', () 
 
   it('自分待ちでない PR（マージ済み・下書き）は、状態だけで理由のラベルは付かない（AC-17）', async () => {
     await renderPanel()
-    expect(rowFor('依存の更新').textContent).toMatch(/^マージ済み依存の更新/)
-    expect(rowFor('下書きの変更').textContent).toMatch(/^下書き下書きの変更/)
+    // 状態は行の最後に文字で出す（design-system.md 2.2。CR-018）
+    const reasons = /^(レビュー依頼に未対応|修正依頼あり|CI 失敗|承認済み（マージ待ち）|アサイン)$/
+    for (const [title, state] of [
+      ['依存の更新', 'マージ済み'],
+      ['下書きの変更', '下書き'],
+    ] as const) {
+      const row = rowFor(title)
+      expect(row.textContent).toMatch(new RegExp(`${state}$`))
+      expect(within(row).queryAllByText(reasons)).toEqual([])
+    }
   })
 
   it('bot が作った PR には bot の印を付ける', async () => {

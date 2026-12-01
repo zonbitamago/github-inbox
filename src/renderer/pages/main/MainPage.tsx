@@ -15,8 +15,10 @@ import { selectIngestNotice } from '../../features/status/ingest-notice'
 import { useT } from '../../i18n'
 import { useInvoke, useMainSnapshot } from '../../main-store/use-main-store'
 import { Button } from '../../ui/Button'
+import { IconButton } from '../../ui/IconButton'
 import { SplitView } from '../../ui/SplitView'
 import { Tabs } from '../../ui/Tabs'
+import { TitleBar } from '../../ui/TitleBar'
 import { shortcutOf } from './shortcuts'
 import styles from './MainPage.module.css'
 
@@ -89,29 +91,40 @@ export function MainPage({
 
   if (signingInAgain) {
     return (
-      <main className={styles.signIn}>
-        <PatPanel title="auth.signIn.again" onSignedIn={() => setSigningInAgain(false)} />
-        <div>
-          <Button onClick={() => setSigningInAgain(false)}>{t('auth.signIn.back')}</Button>
+      <main className={styles.page}>
+        <TitleBar macOnly />
+        <div className={styles.signIn}>
+          <PatPanel title="auth.signIn.again" onSignedIn={() => setSigningInAgain(false)} />
+          <div>
+            <Button onClick={() => setSigningInAgain(false)}>{t('auth.signIn.back')}</Button>
+          </div>
         </div>
       </main>
     )
   }
 
+  // 見出しは左右に並べるときだけ見せる。タブのときはタブが名前を示す（CR-018）
+  const showHeading = layout === 'side_by_side'
   const eventsPanel = (
     <div ref={eventsRef} className={styles.slot}>
-      <EventListPanel events={events} focusRequest={focusRequest} />
+      <EventListPanel events={events} focusRequest={focusRequest} showHeading={showHeading} />
     </div>
   )
   const prsPanel = (
     <div ref={prsRef} className={styles.slot}>
-      <PrListPanel prList={prList} status={appState?.prList ?? PR_LIST_IDLE} />
+      <PrListPanel
+        prList={prList}
+        status={appState?.prList ?? PR_LIST_IDLE}
+        showHeading={showHeading}
+      />
     </div>
   )
-  const settingsButton = <Button onClick={onOpenSettings}>{t('mainPage.openSettings')}</Button>
-
-  return (
-    <main className={styles.page}>
+  const settingsButton = (
+    <IconButton icon="settings" label={t('mainPage.openSettings')} onClick={onOpenSettings} />
+  )
+  // 知らせの帯は、上の帯（Mac ではタイトルバーを兼ねる）のすぐ下に出す（CR-018）
+  const notices = (
+    <>
       {notice === null ? null : (
         <IngestStatusBanner notice={notice} onSignInAgain={() => setSigningInAgain(true)} />
       )}
@@ -122,9 +135,17 @@ export function MainPage({
         />
       )}
       {appState?.update === undefined ? null : <UpdateBanner update={appState.update} />}
+    </>
+  )
+
+  return (
+    <main className={styles.page}>
       {layout === 'side_by_side' ? (
         <>
-          <div className={styles.toolbar}>{settingsButton}</div>
+          <TitleBar>
+            <div className={styles.actions}>{settingsButton}</div>
+          </TitleBar>
+          {notices}
           <SplitView left={eventsPanel} right={prsPanel} />
         </>
       ) : (
@@ -133,6 +154,7 @@ export function MainPage({
           selected={tab}
           onSelect={setTab}
           actions={settingsButton}
+          notices={notices}
           tabs={[
             { key: 'events', label: t('eventList.title'), panel: eventsPanel },
             { key: 'prs', label: t('prList.title'), panel: prsPanel },

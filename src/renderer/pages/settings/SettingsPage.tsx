@@ -6,6 +6,7 @@ import { DesktopNotificationCheck } from '../../features/status/DesktopNotificat
 import { useT } from '../../i18n'
 import { useMainSnapshot } from '../../main-store/use-main-store'
 import { Button } from '../../ui/Button'
+import { TitleBar } from '../../ui/TitleBar'
 import styles from './SettingsPage.module.css'
 
 export function SettingsPage({
@@ -28,10 +29,13 @@ export function SettingsPage({
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
+      {/* 上の帯（Mac ではタイトルバーを兼ねる。CR-018） */}
+      <TitleBar>
         <h1 className={styles.title}>{t('settings.title')}</h1>
-        <Button onClick={onClose}>{t('settings.back')}</Button>
-      </header>
+        <div className={styles.actions}>
+          <Button onClick={onClose}>{t('settings.back')}</Button>
+        </div>
+      </TitleBar>
       <div className={styles.body}>
         <SettingsForm
           onRestartOnboarding={onRestartOnboarding}
