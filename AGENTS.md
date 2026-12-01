@@ -5,8 +5,16 @@
 ## プロジェクトの現在地
 
 - 「自分に関わる GitHub の通知」と「自分に関連する PR の一覧」を見るためのデスクトップアプリ **github-inbox**（D-027）
-- 作り: Electron + React + TypeScript（ADR-003）。開発とビルドは electron-vite、配布物は electron-builder（ADR-014）。サーバーは無く、各自の PC から GitHub に直接問い合わせる（ADR-001）
-- AI駆動開発フレーム（要件定義 v0.5 / 設計 v0.4 / 実装 v0.2）に沿って進めている。現在は **実装フェーズの ⑮ 統合検証**（⑭ ではスライスを直列で作った。要件定義は 2026-11-26 に ⑤ で合意済み。設計は 2026-11-26 に ⑫ で「実装フェーズに進めてよい」と判定した）。作る順番と先に固める範囲（barrier）は `docs/build/build-plan.md`。barrier（B0〜B4）は 2026-11-26 に `main` に入れ、**契約を凍結した**（`dd8bbb2`。build-plan.md 6.4。CI の結果の分解は、⑬ の 0-7 の記録の後に足した）。⑭ のスライス S1（骨格）を 2026-11-26 に `main` に入れた（PR #9）。続けて、coding-standards.md の決まりを ESLint・テスト・dependency-cruiser に移した（PR #10）。S2 の前の確認（build-plan.md 5. の 0-4・0-5）で、会社の Organization が OAuth App のアクセス制限を有効にしていると分かり、**認証は classic PAT の貼り付けだけにした**（2026-11-27。CR-007・D-031。凍結した契約からデバイスフローを外した。PR #11）。S2（認証）を 2026-11-27 に `main` に入れた（PR #12）。S3（出来事）は2つの PR に分け、S3a（メインの取り込み）を 2026-11-27 に `main` に入れた（PR #13）、S3b（画面）も同じ日に入れた（PR #14）。S4（デスクトップ通知）も同じ日に入れた（PR #15。実機の確かめで分かったことは CR-011・D-033）。S5（PR の一覧）も同じ日に入れた（PR #16）。S6（設定・案内・OS）は2つの PR に分け（S6a 設定の画面とその効き目、S6b 使い始めの案内と OS）、S6a を同じ日に `main` に入れた（PR #17）、S6b も同じ日に入れた（PR #18）。S6b の後の依頼者の確かめで、画面の配色をアプリの設定でも選べるようにすると決めた（CR-012・D-034）。その確かめで、古い版が新しい版で増えた設定の項目を「壊れている」として設定を全部消すと分かり、知らない項目は捨てて読むことにした（CR-013・D-035）。この2つを 2026-11-27 に `main` に入れた（PR #19）。S7（配布）は2つの PR に分け（S7a 配布物の設定・リリースの仕組み・配布物での手動の確かめ、S7b E2E）、S7a を 2026-11-30 に `main` に入れた（PR #20）、S7b も同じ日に入れた（PR #21）。これで ⑭ を終えた（build-plan.md 13.）。⑮ では、契約のずれを回収して 2026-11-30 に `main` に入れた（PR #22。CR-015〜017）。受け入れのための版 0.1.0 を 2026-11-30 に公開し、依頼者が5営業日（12/4 ごろまで）使って確かめている（integration-review.md 4.1）。その期間中に、依頼者が見本から見た目を選び直した（白を基調に青緑の色味・アイコン・高い密度。Mac はタイトルバーと上の帯を一体に。CR-018・D-038）。これを 0.1.1 として 2026-12-01 に公開した（PR #24・#25）。リリースのたびに下書きの Release が2つできる件は、下書きを先に1つ作る形に直した（Issue #26・PR #27）。続けて、トークンを設定する前の画面（使い始めの案内）も、依頼者が見本から「左に手順の一覧」の形を選んだ（CR-019・D-039）。これと、依存の cross-spawn の勧告の直し（PR #30）を、0.1.2 として 2026-12-01 に公開した（PR #29・#31）。0.1.2 では下書きの Release が1つだけでき、Issue #26 を閉じた。続けて、技術者が AI に見た目の意見を求め、見本から、一覧の青緑と太字を絞る・設定の画面を行の形にする・案内の手順2と3を直す案を選んだ（上の帯の色は残す。CR-020・D-040）。**残り**: 依頼者が新しい版（0.1.1 か 0.1.2）への入れ替えで AC-31・MC-13 を、新しい見た目で MC-19 と「見え」（integration-review.md 5.。CR-019 の案内の形も）を確かめる。AI が読み取りだけで見る R-04・R-09・R-10・AC-33 は、期間の終わりに使っている PC のログでまとめて見る（依頼者が決めた）。その後に受け入れの判定（integration-review.md 7.）。記録は `docs/build/review/integration-review.md`。手で確かめる項目は `docs/build/manual-checklist.md`
+- 作り: Electron + React + TypeScript（ADR-003）。開発とビルドは electron-vite、配布物は electron-builder（ADR-014）。サーバーは無く、各自の PC から GitHub に直接問い合わせる（ADR-001）。認証は classic PAT の貼り付けだけ（会社の Organization が OAuth App を制限しているため。CR-007・D-031）
+- AI駆動開発フレーム（要件定義 v0.5 / 設計 v0.4 / 実装 v0.2）に沿って進めている。現在は **実装フェーズの ⑮ 統合検証**の、受け入れの期間中（依頼者が配布物をふだんどおり使って確かめている。integration-review.md 4.1）。要件定義は ⑤ で、設計は ⑫ で合意した（どちらも 2026-11-26）
+- 契約は 2026-11-26 に凍結した（`dd8bbb2`。build-plan.md 6.）。変えるときは変更要求を起票する（`docs/build/change-requests/`。一覧は build-plan.md 7.）
+- **残っていること**: 依頼者が新しい版への入れ替えで AC-31・MC-13 を、新しい見た目で MC-19 と「見え」（integration-review.md 5.）を確かめる。AI が読み取りだけで見る R-04・R-09・R-10・AC-33 は、期間の終わりに使っている PC のログでまとめて見る（依頼者が決めた）。その後に受け入れの判定（integration-review.md 7.）
+- 最新の状況は、この節ではなく次で見る（版・PR 番号・経緯はここに書かない。リリースのたびに書き換えないため。2026-12-01 技術者が決めた）:
+  - 最新の版: `git describe --tags --abbrev=0`、GitHub の Releases（`gh release list`）
+  - 版ごとに何を出し、何を確かめるか: `docs/build/review/integration-review.md` 4.1・5.
+  - 決めたことと変更要求: decisions.md、build-plan.md 7.
+  - 手で確かめる項目: `docs/build/manual-checklist.md`
+- この節を書き換えるのは、工程が変わるとき（受け入れの判定など）と、「残っていること」が変わるときだけ
 - 開発は1人（技術者）＋ AI 1体の直列（D-002）
 
 ## 文書の地図
@@ -26,6 +34,7 @@
 | IPC・GitHub API・認証の契約 | `docs/design/api-contract/` |
 | 書き方の規約 | `docs/design/conventions/`（coding-standards・test-conventions・security-rules・design-system・build-and-release） |
 | 作る順番・barrier・契約の凍結・変更要求 | `docs/build/build-plan.md`、`docs/build/change-requests/` |
+| 版ごとの記録・受け入れの確かめ | `docs/build/review/integration-review.md`、`docs/build/manual-checklist.md` |
 
 - `docs/requirements/mockup/` は要件確認用の使い捨て。実装の土台にせず、見た目もそこから決めない（見た目は `docs/design/conventions/design-system.md` に従う）
 
