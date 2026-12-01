@@ -1,5 +1,6 @@
 # 配布物を作り、下書きの Release に置く（build-and-release.md 3.・4.）。Action はコミットの SHA で固定する（security-rules.md S-12）。
 # タグを付けて push するのは技術者。下書きに説明を入れ、公開前の見直しをしてから公開するのも技術者。
+# 下書きは draft のジョブが1つだけ作り、release のジョブ（electron-builder）はそこに配布物を上げる（#26）。
 name: release
 
 on:
@@ -10,9 +11,43 @@ permissions:
   contents: read
 
 jobs:
+  # 下書きの Release を、配布物を作る前に1つだけ作る（#26）。
+  # electron-builder に作らせると、1つのジョブの中でも DMG と blockmap を同時に上げ始め、
+  # 両方が「Release が無い」として下書きを作り、2つになることがある（v0.1.0・v0.1.1 で起きた）。
+  draft:
+    runs-on: ubuntu-latest
+    # 下書きの Release を作るため、このジョブだけ書き込みを許す（S-12）
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: タグと package.json の版が合うか（新しい版の確認はタグと比べる。build-and-release.md 1.）
+        shell: bash
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "タグ ${GITHUB_REF_NAME} と package.json の版 ${expected} が合わない"
+            exit 1
+          fi
+      - name: 下書きの Release が無ければ1つ作る（あれば作らない。やり直しのとき）
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "タグ ${GITHUB_REF_NAME} の Release はもうある"
+          else
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "${GITHUB_REF_NAME#v}" --notes ""
+          fi
+
   release:
+    needs: draft
     strategy:
-      # 下書きの Release を1つにするため、Mac → Windows の順に動かす（並べると、それぞれが下書きを作りうる）
+      # electron-builder は、draft のジョブが作った下書きに配布物を上げる。
+      # 2つの OS が同じ下書きに同時に書かないよう、Mac → Windows の順に動かす
       max-parallel: 1
       matrix:
         include:
@@ -33,14 +68,6 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - name: タグと package.json の版が合うか（新しい版の確認はタグと比べる。build-and-release.md 1.）
-        shell: bash
-        run: |
-          expected="v$(node -p "require('./package.json').version")"
-          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
-            echo "タグ ${GITHUB_REF_NAME} と package.json の版 ${expected} が合わない"
-            exit 1
-          fi
       - run: npm run build
       - run: npx electron-builder ${{ matrix.target }} --publish always
         env:

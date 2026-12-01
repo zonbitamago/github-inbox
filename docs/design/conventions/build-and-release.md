@@ -51,7 +51,7 @@
 | --- | --- | --- | --- |
 | `ci.yml` | push・PR | ubuntu | `npm ci` → lint → 型検査 → 単体・結合・契約のテスト（網羅の測定を含む）→ `npm audit --audit-level=high` |
 | `ci.yml`（E2E） | push・PR（⑭ S7b で、`main` への push だけから広げた） | macOS | テスト用のビルド（`npm run build:e2e`）を Playwright で立ち上げて E2E（test-strategy.md 3.、test-conventions.md 4.5）。check のジョブでは、配布物のビルドにテスト用のビルドのコードが入っていないことも確かめる |
-| `release.yml` | `v*` のタグの push | macOS・Windows | 各 OS で `electron-builder --publish always` を動かし、下書きの Release に配布物を置く。`GITHUB_TOKEN` だけを使い、このジョブだけ `contents: write`。⑭ S7a: 下書きを1つにするため Mac → Windows の順に動かす（`max-parallel: 1`）。タグと `package.json` の版が合わなければ止める |
+| `release.yml` | `v*` のタグの push | ubuntu → macOS・Windows | 先に `draft` のジョブ（ubuntu）が、タグと `package.json` の版が合うかを確かめ、合えば下書きの Release を1つだけ作る（`gh release create --draft --verify-tag`。もうあれば作らない）。続いて各 OS で `electron-builder --publish always` を動かし、その下書きに配布物を置く。2つの OS が同じ下書きに同時に書かないよう、Mac → Windows の順に動かす（`max-parallel: 1`）。`GITHUB_TOKEN` だけを使い、`contents: write` はこの2つのジョブだけ。v0.1.0・v0.1.1 では electron-builder が下書きを作り、1つのジョブの中の同時のアップロードで下書きが2つできたため、先に作る形にした（#26） |
 | Dependabot | 週1回 | — | npm と GitHub Actions（S-11） |
 
 - Action はコミットの SHA で固定する。既定の `permissions` は `contents: read`（S-12）
@@ -65,7 +65,7 @@
 1. `main` の CI が通っている
 2. `package.json` の版を上げ、`v1.2.3` のタグを付けて push する（技術者が行う）
 3. `release.yml` が Mac 用（DMG）と Windows 用（インストーラー）を作り、下書きの Release に置く
-4. 下書きに 5. の説明と変更点を書く。公開前の見直しをする
+4. 下書きに 5. の説明と変更点を書く。公開前の見直しをする。説明は GitHub の画面（下書きの編集）で入れる。API（`PATCH /releases/{id}`）で入れるときは `tag_name` も渡す（渡さないと下書きのタグが `untagged-…` に外れた。#26）
 5. 公開する。立ち上がっているアプリは、24時間以内に新しい版を知らせる（F-31）
 6. 初めての版、Mac の版を上げたときの確認（キーチェーンの案内。F-36 (5)）、Windows で初めて配るときは、手動のチェックリストを通す（test-strategy.md 2.）
 
