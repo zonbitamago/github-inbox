@@ -1,16 +1,65 @@
+/* 設定の画面の節と行（design-system.md 6.「設定の画面」。CR-020） */
 .section {
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .heading {
-  margin: 0 0 var(--space-3);
-  font: var(--font-heading);
+  margin: 0 var(--space-1);
+  font: var(--font-body);
+  font-weight: 600;
 }
 
-.body {
+.description {
+  margin: 0 var(--space-1);
+  color: var(--color-text-mute);
+  font: var(--font-caption);
+}
+
+/* 行の組の枠 */
+.box {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+
+.box > * + * {
+  border-top: 1px solid var(--color-border);
+}
+
+/* 左に項目名と説明、右に操作。狭いときは操作を次の行に回す */
+.row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 calc(var(--space-5) * 10);
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
+  min-width: 0;
+}
+
+.rowDescription {
+  color: var(--color-text-mute);
+  font: var(--font-caption);
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.alert {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-danger);
 }

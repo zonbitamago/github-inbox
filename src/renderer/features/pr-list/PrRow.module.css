@@ -29,7 +29,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
+  /* 太字は題名とタブだけ（design-system.md 1.。CR-020） */
+  font-weight: 600;
+}
+
+/* マージ済み・クローズは題名を補助の色にして、オープンの行を前に出す（design-system.md 1.。CR-020） */
+.finished .title {
+  color: var(--color-text-mute);
 }
 
 .time {
@@ -49,8 +55,9 @@
   font: var(--font-caption);
 }
 
+/* 青緑は使わない（design-system.md 1.。CR-020） */
 .repository {
-  color: var(--color-primary);
+  color: var(--color-text-mute);
   font: var(--font-mono);
 }
 

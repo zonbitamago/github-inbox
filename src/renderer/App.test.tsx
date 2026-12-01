@@ -119,7 +119,7 @@ describe('使い始めの案内をもう一度', () => {
   async function openAgain() {
     const api = await renderApp(appState())
     await userEvent.click(screen.getByRole('button', { name: '設定' }))
-    await userEvent.click(screen.getByRole('button', { name: '使い始めの案内をもう一度' }))
+    await userEvent.click(screen.getByRole('button', { name: '案内をもう一度' }))
     return api
   }
 

@@ -1,5 +1,7 @@
 /* 上の帯（design-system.md 2.1・4.。CR-018） */
 .bar {
+  /* 左右に並べるとき、右の一覧の見出しを右の半分の左端に置く（CR-020） */
+  position: relative;
   display: flex;
   flex: none;
   align-items: stretch;

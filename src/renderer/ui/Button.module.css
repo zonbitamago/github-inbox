@@ -1,7 +1,8 @@
 /* ボタン（design-system.md 2.1・4.・6.） */
 .primary,
 .secondary,
-.ghost {
+.ghost,
+.quiet {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -10,7 +11,8 @@
 }
 
 .primary,
-.secondary {
+.secondary,
+.quiet {
   padding: var(--space-1) var(--space-3);
   font: var(--font-body);
 }
@@ -46,9 +48,21 @@
   background: var(--color-surface-hover);
 }
 
+/* 押せるが勧めない操作（CR-020）。枠も地も無く、補助の色の文字 */
+.quiet {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-mute);
+}
+
+.quiet:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
 .primary:disabled,
 .secondary:disabled,
-.ghost:disabled {
+.ghost:disabled,
+.quiet:disabled {
   opacity: 0.5;
   cursor: default;
 }

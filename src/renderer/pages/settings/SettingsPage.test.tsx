@@ -37,6 +37,8 @@ async function renderPage(state: AppState = appState(), answers: FakeAnswers = {
 }
 
 const section = (name: string) => screen.getByRole('region', { name })
+/** 節の中の1行（CR-020） */
+const row = (name: string) => screen.getByRole('group', { name })
 
 describe('設定の画面（component-frontend.md 2.1）', () => {
   it('「戻る」と Esc でメインの画面に戻る', async () => {
@@ -242,7 +244,7 @@ describe('アカウント（F-28）', () => {
   it('GitHub 側のトークンの取り消しを勧め、トークンの設定ページを開ける', async () => {
     const api = await renderPage()
     expect(section('アカウント').textContent).toContain('GitHub 側では使えるまま')
-    await userEvent.click(screen.getByRole('button', { name: 'GitHub のトークンの設定を開く' }))
+    await userEvent.click(screen.getByRole('button', { name: 'トークンの設定を開く' }))
     expect(api.invocations).toEqual([
       { channel: 'shell:openGitHub', args: { url: 'https://github.com/settings/tokens' } },
     ])
@@ -252,7 +254,7 @@ describe('アカウント（F-28）', () => {
     await renderPage(appState(), {
       'shell:openGitHub': { ok: false, error: { code: 'url_not_allowed' } },
     })
-    await userEvent.click(screen.getByRole('button', { name: 'GitHub のトークンの設定を開く' }))
+    await userEvent.click(screen.getByRole('button', { name: 'トークンの設定を開く' }))
     expect(screen.getByRole('alert').textContent).toBe(
       'GitHub のページを開けませんでした。もう一度押してください。',
     )
@@ -265,7 +267,7 @@ describe('デスクトップ通知が出ないとき', () => {
     const api = await renderPage(appState(), {
       'onboarding:sendTestNotification': { ok: true, value: { outcome: 'shown' } },
     })
-    const help = section('デスクトップ通知が出ないとき')
+    const help = row('デスクトップ通知が出ないとき')
     await userEvent.click(
       within(help).getByRole('button', { name: '試しのデスクトップ通知を出す' }),
     )
@@ -279,7 +281,7 @@ describe('デスクトップ通知が出ないとき', () => {
     const api = await renderPage(appState(), {
       'onboarding:sendTestNotification': { ok: true, value: { outcome: 'shown' } },
     })
-    const help = section('デスクトップ通知が出ないとき')
+    const help = row('デスクトップ通知が出ないとき')
     await userEvent.click(
       within(help).getByRole('button', { name: '試しのデスクトップ通知を出す' }),
     )
@@ -295,9 +297,9 @@ describe('デスクトップ通知が出ないとき', () => {
 
 // component-frontend.md 3.（⑭ S6b）
 describe('使い始めの案内（もう一度）', () => {
-  it('「使い始めの案内をもう一度」で開き直す', async () => {
+  it('「案内をもう一度」で開き直す', async () => {
     const api = await renderPage()
-    await userEvent.click(screen.getByRole('button', { name: '使い始めの案内をもう一度' }))
+    await userEvent.click(screen.getByRole('button', { name: '案内をもう一度' }))
     expect(api.restarted()).toBe(1)
   })
 })

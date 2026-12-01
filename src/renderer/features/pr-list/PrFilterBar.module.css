@@ -1,10 +1,10 @@
-/* 絞り込み（CR-018）。検索の欄と丸い選択欄を1行に置き、狭ければ選択欄を次の行に回す */
+/* 絞り込み（CR-018）。検索の欄と選択欄を1行に置き、狭ければ選択欄を次の行に回す。左右は行と同じ余白（CR-020） */
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-3) var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-2);
 }
 
 /* 検索の欄は、選択欄が広くても潰れない幅を残す（0.1.0 では幅 0 近くまで潰れた） */
