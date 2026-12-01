@@ -4,19 +4,43 @@
   min-height: 0;
 }
 
+/* 見出し・期間・取得の時刻と、コピー・リロードの行（CR-018） */
 .header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--space-4);
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  padding: 0 var(--space-2) var(--space-1) var(--space-4);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
 }
 
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+
+/* 見出しは左右に並べるときだけ見せる */
 .heading {
   margin: 0;
   font: var(--font-heading);
+}
+
+/* 見た目だけ隠し、読み上げには残す（大きさを書かずに、切り抜いて流れから外す） */
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.actions,
+.copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .meta {
@@ -24,12 +48,11 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   color: var(--color-text-mute);
-  font: var(--font-caption);
+  font: var(--font-mono);
 }
 
-/* 取得中の表示。リロードのボタンを右に寄せる */
-.loading {
-  margin-left: auto;
+/* 取得中の表示と、コピーした件数 */
+.status {
   color: var(--color-text-mute);
   font: var(--font-caption);
 }
@@ -45,18 +68,4 @@
   margin: 0;
   padding: var(--space-2) var(--space-4);
   color: var(--color-danger);
-}
-
-/* すべてのリンクをコピー（F-34）と、コピーした件数 */
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.copied {
-  color: var(--color-text-mute);
-  font: var(--font-caption);
 }

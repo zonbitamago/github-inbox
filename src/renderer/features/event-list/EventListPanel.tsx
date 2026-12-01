@@ -20,10 +20,13 @@ const CLOCK_TICK_MS = 60 * 1000
 export function EventListPanel({
   events,
   focusRequest = null,
+  showHeading = true,
 }: {
   events: GitHubEvent[]
   /** デスクトップ通知のクリックで強調する出来事（届くたびに seq が変わる） */
   focusRequest?: FocusRequest | null
+  /** 見出し（「出来事」）を見せる。タブで切り替えるときはタブが名前を示すので、見た目だけ隠す（CR-018） */
+  showHeading?: boolean
 }) {
   const t = useT()
   const invoke = useInvoke()
@@ -90,7 +93,11 @@ export function EventListPanel({
 
   return (
     <section className={styles.panel} aria-labelledby="event-list-title">
-      <h2 id="event-list-title" className={styles.heading}>
+      {/* タブで切り替えるときはタブが名前を示すので、見た目だけ隠す（読み上げには残す。CR-018） */}
+      <h2
+        id="event-list-title"
+        className={showHeading ? styles.heading : `${styles.heading} ${styles.hidden}`}
+      >
         {t('eventList.title')}
       </h2>
       <EventFilterBar filter={filter} repositories={repositories} onChange={setFilter} />

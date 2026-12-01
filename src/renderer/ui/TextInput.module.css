@@ -22,3 +22,42 @@
 .input:disabled {
   opacity: 0.5;
 }
+
+/* 検索の欄（一覧の絞り込み。CR-018）。フォーカスの輪は欄の枠ごとに出す */
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.search:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: var(--font-body);
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-mute);
+}
+
+/* 輪は .search に出すので、欄の中では二重に出さない */
+.searchInput:focus-visible {
+  outline: none;
+}
+
+.searchInput:disabled {
+  opacity: 0.5;
+}

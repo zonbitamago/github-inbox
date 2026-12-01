@@ -1,5 +1,6 @@
 .message {
   margin: 0;
-  padding: var(--space-5);
+  /* 上は、Mac で信号のボタンと重ならないように上の帯の高さを空ける（状態が届く前は機種が分からないため、どちらでも） */
+  padding: var(--space-toolbar) var(--space-5) var(--space-5);
   color: var(--color-text-mute);
 }

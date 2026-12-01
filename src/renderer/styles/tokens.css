@@ -1,8 +1,8 @@
 /*
- * デザイントークン（design-system.md 2.〜4.）。値はすべて仮（v0）。
+ * デザイントークン（design-system.md 2.〜4.）。v1（B2 ティール。CR-018・D-038）。
  * 部品はここの変数だけを使い、値（色・大きさ）を直接書かない（design-system.md 5.）。
  * 足りなければ design-system.md を先に直してから、ここに足す。
- * ラベル（2.2）と影（4.）の値は ⑬ B4 で AI が置いた（ライト・ダークとも、ラベルの地と文字のコントラスト比は 6 以上）。
+ * 文字と地のコントラスト比は 4.5 以上、ラベルの地と文字は 6 以上（ライト・ダークとも。⑮ で計算して確かめた）。
  */
 
 :root {
@@ -11,28 +11,33 @@
 
   /* 2.1 基本（ライト） */
   --color-bg: #ffffff;
-  --color-surface: #f5f5f7;
-  --color-surface-hover: #ededf0;
-  --color-surface-selected: #e3ecfa;
-  --color-border: #e0e0e3;
-  --color-text: #1d1d1f;
-  --color-text-mute: #6e6e73;
-  --color-primary: #0a64d6;
+  --color-surface: #f3f7f6;
+  --color-surface-hover: #eef6f4;
+  --color-surface-selected: #dcf5f0;
+  --color-border: #e2e8e7;
+  --color-toolbar: #f0faf8;
+  --color-toolbar-border: #d5eee9;
+  --color-toolbar-hover: #dff3ef;
+  --color-chip: #effaf7;
+  --color-chip-border: #d5eee9;
+  --color-text: #111827;
+  --color-text-mute: #5b6474;
+  --color-primary: #0f766e;
   --color-on-primary: #ffffff;
   --color-danger: #c9302c;
   --color-warning: #a36100;
-  --color-success: #1f7a3a;
-  --color-focus: #0a64d6;
+  --color-success: #4d7c0f;
+  --color-focus: #0f766e;
 
   /* 2.2 ラベル（ライト）。地と文字の組を崩さない */
-  --color-badge-neutral-bg: #eeeef0;
-  --color-badge-neutral-fg: #48484d;
-  --color-badge-primary-bg: #e3ecfa;
-  --color-badge-primary-fg: #0a4fa8;
+  --color-badge-neutral-bg: #f1f3f4;
+  --color-badge-neutral-fg: #475055;
+  --color-badge-primary-bg: #dcf5f0;
+  --color-badge-primary-fg: #0b5f57;
   --color-badge-danger-bg: #fbe9e8;
   --color-badge-danger-fg: #a42622;
-  --color-badge-success-bg: #e6f4ea;
-  --color-badge-success-fg: #1a6631;
+  --color-badge-success-bg: #e8f5e2;
+  --color-badge-success-fg: #3f6212;
 
   /* 3. タイポグラフィ（font の一括指定: 太さ 大きさ/行間 書体）。書体は OS の標準で、読み込まない（S-04） */
   --font-title:
@@ -48,7 +53,7 @@
     400 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans',
     'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
   --font-badge:
-    600 11px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans',
+    600 11px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans',
     'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
   --font-mono: 400 12px/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
@@ -58,9 +63,12 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
+  --space-toolbar: 44px;
+  --space-window-controls: 80px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
+  --radius-full: 999px;
   --shadow-1: 0 1px 3px rgb(0 0 0 / 12%);
   --shadow-2: 0 8px 24px rgb(0 0 0 / 18%);
 }
@@ -68,29 +76,34 @@
 @media (prefers-color-scheme: dark) {
   :root {
     /* 2.1 基本（ダーク） */
-    --color-bg: #1e1e1e;
-    --color-surface: #262628;
-    --color-surface-hover: #323236;
-    --color-surface-selected: #1f3352;
-    --color-border: #3a3a3d;
-    --color-text: #f2f2f4;
-    --color-text-mute: #a1a1a6;
-    --color-primary: #4c9aff;
-    --color-on-primary: #0b1a2e;
+    --color-bg: #111615;
+    --color-surface: #182120;
+    --color-surface-hover: #1c2826;
+    --color-surface-selected: #103b35;
+    --color-border: #24302d;
+    --color-toolbar: #142220;
+    --color-toolbar-border: #1f3330;
+    --color-toolbar-hover: #1c2f2c;
+    --color-chip: #152120;
+    --color-chip-border: #22342f;
+    --color-text: #e4eeec;
+    --color-text-mute: #97a8a4;
+    --color-primary: #2dd4bf;
+    --color-on-primary: #042f2a;
     --color-danger: #ff6b61;
     --color-warning: #e8a13a;
-    --color-success: #4cc46a;
-    --color-focus: #4c9aff;
+    --color-success: #a3d95f;
+    --color-focus: #2dd4bf;
 
     /* 2.2 ラベル（ダーク） */
-    --color-badge-neutral-bg: #3a3a3d;
-    --color-badge-neutral-fg: #d8d8dc;
-    --color-badge-primary-bg: #1f3352;
-    --color-badge-primary-fg: #9cc3ff;
+    --color-badge-neutral-bg: #1f2927;
+    --color-badge-neutral-fg: #c3cfcc;
+    --color-badge-primary-bg: #103b35;
+    --color-badge-primary-fg: #7eeadb;
     --color-badge-danger-bg: #4a2222;
     --color-badge-danger-fg: #ff9a92;
-    --color-badge-success-bg: #1e3a26;
-    --color-badge-success-fg: #7fdb95;
+    --color-badge-success-bg: #24361a;
+    --color-badge-success-fg: #b0e07c;
 
     /* 4. 影（ダークでは地が暗いため濃くする） */
     --shadow-1: 0 1px 3px rgb(0 0 0 / 50%);

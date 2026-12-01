@@ -1,18 +1,15 @@
+/* 絞り込み（CR-018）。検索の欄と丸い選択欄を1行に置き、狭ければ選択欄を次の行に回す */
 .bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--space-4);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
 }
 
+/* 検索の欄は、選択欄が広くても潰れない幅を残す */
 .text {
-  flex: 1;
-  min-width: 0;
-}
-
-.clear {
-  align-self: flex-end;
+  flex: 1 1 0;
+  min-width: calc(var(--space-5) * 6);
 }
