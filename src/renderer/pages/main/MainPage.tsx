@@ -1,5 +1,6 @@
 // メインの画面（component-frontend.md 2.1 の MainPage）。上部の知らせ（受け取れていない。S3。デスクトップ通知の失敗。S4）と、
-// 出来事の一覧と PR の一覧（S5）。並べ方は設定に従い、タブで切り替えるか左右に並べる（F-33。S6a）。新しい版の帯（F-31。S6b）。
+// 出来事の一覧と PR の一覧（S5）。並べ方は設定に従い、タブで切り替えるか左右に並べる（F-33。S6a）。
+// 左右に並べるときは、それぞれの一覧の名前を上の帯に置く（CR-020）。新しい版の帯（F-31。S6b）。
 // 帯の「サインインし直す」を押したら、画面の中だけの状態で PAT の貼り付けを出す（CR-008。設定を開いているのと同じ扱い）。
 // デスクトップ通知がクリックされたら（ui:focusEvent。F-08）、出来事の一覧のタブに戻し、その出来事を強調する（component-frontend.md 5.）。
 // キーボード: Cmd+R（Windows は Ctrl+R）で PR の一覧をリロード、Cmd+F で今の一覧の検索欄へ、Cmd+, で設定（component-frontend.md 5.）。
@@ -103,20 +104,15 @@ export function MainPage({
     )
   }
 
-  // 見出しは左右に並べるときだけ見せる。タブのときはタブが名前を示す（CR-018）
-  const showHeading = layout === 'side_by_side'
+  // 一覧の中の見出しは見た目だけ隠す。タブのときはタブが、左右に並べるときは上の帯が名前を示す（CR-018・CR-020）
   const eventsPanel = (
     <div ref={eventsRef} className={styles.slot}>
-      <EventListPanel events={events} focusRequest={focusRequest} showHeading={showHeading} />
+      <EventListPanel events={events} focusRequest={focusRequest} showHeading={false} />
     </div>
   )
   const prsPanel = (
     <div ref={prsRef} className={styles.slot}>
-      <PrListPanel
-        prList={prList}
-        status={appState?.prList ?? PR_LIST_IDLE}
-        showHeading={showHeading}
-      />
+      <PrListPanel prList={prList} status={appState?.prList ?? PR_LIST_IDLE} showHeading={false} />
     </div>
   )
   const settingsButton = (
@@ -142,8 +138,18 @@ export function MainPage({
     <main className={styles.page}>
       {layout === 'side_by_side' ? (
         <>
+          {/* 左右それぞれの一覧の名前を上の帯に置き、右は右の一覧の左端にそろえる（CR-020）。
+              読み上げでは一覧の中の見出しが名前を示すので、帯の文字は読ませない */}
           <TitleBar>
-            <div className={styles.actions}>{settingsButton}</div>
+            <span className={styles.splitHeading} aria-hidden="true">
+              {t('eventList.title')}
+            </span>
+            <div className={styles.rightHalf}>
+              <span className={styles.splitHeading} aria-hidden="true">
+                {t('prList.title')}
+              </span>
+              <div className={styles.actions}>{settingsButton}</div>
+            </div>
           </TitleBar>
           {notices}
           <SplitView left={eventsPanel} right={prsPanel} />

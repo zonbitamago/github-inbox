@@ -29,25 +29,29 @@ export function SettingsPage({
 
   return (
     <main className={styles.page}>
-      {/* 上の帯（Mac ではタイトルバーを兼ねる。CR-018） */}
+      {/* 上の帯（Mac ではタイトルバーを兼ねる。CR-018）。左に「＜ 戻る」（案内と同じ形）、その右に題名（CR-020） */}
       <TitleBar>
-        <h1 className={styles.title}>{t('settings.title')}</h1>
-        <div className={styles.actions}>
-          <Button onClick={onClose}>{t('settings.back')}</Button>
+        <div className={styles.back}>
+          <Button variant="ghost" icon="back" onClick={onClose}>
+            {t('settings.back')}
+          </Button>
         </div>
+        <h1 className={styles.title}>{t('settings.title')}</h1>
       </TitleBar>
       <div className={styles.body}>
-        <SettingsForm
-          onRestartOnboarding={onRestartOnboarding}
-          desktopNotificationHelp={
-            appInfo === undefined ? null : (
-              <DesktopNotificationCheck
-                platform={appInfo.platform}
-                inApplicationsFolder={appInfo.inApplicationsFolder}
-              />
-            )
-          }
-        />
+        <div className={styles.content}>
+          <SettingsForm
+            onRestartOnboarding={onRestartOnboarding}
+            desktopNotificationHelp={
+              appInfo === undefined ? null : (
+                <DesktopNotificationCheck
+                  platform={appInfo.platform}
+                  inApplicationsFolder={appInfo.inApplicationsFolder}
+                />
+              )
+            }
+          />
+        </div>
       </div>
     </main>
   )

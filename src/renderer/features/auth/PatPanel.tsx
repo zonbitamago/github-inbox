@@ -76,7 +76,7 @@ export function PatPanel({
       <ol className={styles.steps}>
         {STEPS.map((step, index) => (
           <li key={step} className={styles.step}>
-            <span className={styles.number}>{index + 1}</span>
+            <span className={styles.number}>{`${index + 1}.`}</span>
             <span>{t(step)}</span>
           </li>
         ))}

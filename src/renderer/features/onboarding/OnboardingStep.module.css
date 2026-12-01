@@ -21,9 +21,10 @@
   max-width: calc(var(--space-5) * 25);
 }
 
+/* 青緑は使わない（design-system.md 1.。CR-020） */
 .position {
   margin: 0;
-  color: var(--color-primary);
+  color: var(--color-text-mute);
   font: var(--font-caption);
   font-weight: 600;
 }
@@ -58,5 +59,8 @@
 }
 
 .forward {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-left: auto;
 }

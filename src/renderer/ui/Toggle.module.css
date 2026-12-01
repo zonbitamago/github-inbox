@@ -1,4 +1,4 @@
-/* オン／オフ（design-system.md 2.1・6.）。形は OS のチェックボックスのまま、色だけ主色にする */
+/* オン／オフ（design-system.md 2.1・6.）。checkbox は OS のチェックボックスの形のまま、色だけ主色にする */
 .field {
   display: flex;
   align-items: center;
@@ -17,4 +17,43 @@
 .label {
   font: var(--font-body);
   color: var(--color-text);
+}
+
+/* 切り替えスイッチ（CR-020）。横長の丸（36×20）の中を、つまみ（16）が左右に動く */
+.switch {
+  position: relative;
+  flex: none;
+  width: calc(var(--space-4) * 2 + var(--space-1));
+  height: calc(var(--space-4) + var(--space-1));
+  margin: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-text-mute);
+  appearance: none;
+  cursor: pointer;
+}
+
+.switch::before {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--space-1) / 2);
+  width: var(--space-4);
+  height: var(--space-4);
+  margin-block: auto;
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  content: '';
+}
+
+.switch:checked {
+  background: var(--color-primary);
+}
+
+.switch:checked::before {
+  left: calc(100% - var(--space-4) - var(--space-1) / 2);
+  background: var(--color-on-primary);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
