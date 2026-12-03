@@ -6,6 +6,7 @@
 - 更新: 2026-11-30 ⑭ S7a で `electron-builder.yml`・`release.yml` を作り、2.・3. を実物に合わせた。案内するボタンを「常に許可」にし（CR-014・D-037）、版を上げたときの Gatekeeper の警告を 5. に足した。アイコンを決めた（6.。D-036）
 - 更新: 2026-11-30 ⑭ S7b で、`ci.yml` の E2E のジョブを作った（3.）。テスト用のビルド（`out/e2e/`）を配布物から外した（2.）
 - 更新: 2026-11-30 ⑮ で、詳しい手順書（F-37）を README.md に置いた（5.）
+- 更新: 2026-12-03 ⑮ 版を出す流れを整えた（技術者が決めた）。版の PR のマージ・タグの push・公開は、技術者の指示で AI が行ってよいことにした（4.）。Release の説明を版の PR に入れ、`release.yml` が下書きに入れる形にした（3.・5.）。公開前の見直しの #3・#4 を CI で行う（3.）
 
 ---
 
@@ -49,13 +50,13 @@
 
 | ワークフロー | いつ | ランナー | 中身 |
 | --- | --- | --- | --- |
-| `ci.yml` | push・PR | ubuntu | `npm ci` → lint → 型検査 → 単体・結合・契約のテスト（網羅の測定を含む）→ `npm audit --audit-level=high` |
+| `ci.yml` | push・PR | ubuntu | `npm ci` → 公開前の見直しの #3・#4（`npm run check:publish`。security-rules.md 2.）→ lint → 型検査 → 単体・結合・契約のテスト（網羅の測定を含む）→ `npm audit --audit-level=high` |
 | `ci.yml`（E2E） | push・PR（⑭ S7b で、`main` への push だけから広げた） | macOS | テスト用のビルド（`npm run build:e2e`）を Playwright で立ち上げて E2E（test-strategy.md 3.、test-conventions.md 4.5）。check のジョブでは、配布物のビルドにテスト用のビルドのコードが入っていないことも確かめる |
-| `release.yml` | `v*` のタグの push | ubuntu → macOS・Windows | 先に `draft` のジョブ（ubuntu）が、タグと `package.json` の版が合うかを確かめ、合えば下書きの Release を1つだけ作る（`gh release create --draft --verify-tag`。もうあれば作らない）。続いて各 OS で `electron-builder --publish always` を動かし、その下書きに配布物を置く。2つの OS が同じ下書きに同時に書かないよう、Mac → Windows の順に動かす（`max-parallel: 1`）。`GITHUB_TOKEN` だけを使い、`contents: write` はこの2つのジョブだけ。v0.1.0・v0.1.1 では electron-builder が下書きを作り、1つのジョブの中の同時のアップロードで下書きが2つできたため、先に作る形にした（#26） |
+| `release.yml` | `v*` のタグの push | ubuntu → macOS・Windows | 先に `draft` のジョブ（ubuntu）が、タグと `package.json` の版が合うかを確かめ、合えば下書きの Release を1つだけ作る（`gh release create --draft --verify-tag`。もうあれば作らない）。説明は、版の PR に入れた `docs/build/release-notes/<版>.md`（変わったこと）と `common.md`（共通の雛形）をつないで入れる（5.。`<版>.md` が無ければ止まる）。続いて各 OS で `electron-builder --publish always` を動かし、その下書きに配布物を置く。2つの OS が同じ下書きに同時に書かないよう、Mac → Windows の順に動かす（`max-parallel: 1`）。`GITHUB_TOKEN` だけを使い、`contents: write` はこの2つのジョブだけ。v0.1.0・v0.1.1 では electron-builder が下書きを作り、1つのジョブの中の同時のアップロードで下書きが2つできたため、先に作る形にした（#26） |
 | Dependabot | 週1回 | — | npm と GitHub Actions（S-11） |
 
 - Action はコミットの SHA で固定する。既定の `permissions` は `contents: read`（S-12）
-- Release は下書きで作られる。技術者が説明（5.）を入れて、公開前の見直し（security-rules.md 2.）をしてから公開する
+- Release は、説明（5.）の入った下書きで作られる。技術者が下書きを見直して（公開前の見直し。security-rules.md 2.）から公開する
 - electron-builder は、自動更新の部品が読む版の情報（`latest-mac.yml`・`latest.yml`）と差分の情報（`*.blockmap`）も下書きに置く。本アプリは自動更新を使わない（F-31 は Releases のページを開くだけ）ため、読まれない。置いたままでよい（AI案）
 
 ---
@@ -63,36 +64,25 @@
 ## 4. リリースの手順
 
 1. `main` の CI が通っている
-2. `package.json` の版を上げ、`v1.2.3` のタグを付けて push する（技術者が行う）
-3. `release.yml` が Mac 用（DMG）と Windows 用（インストーラー）を作り、下書きの Release に置く
-4. 下書きに 5. の説明と変更点を書く。公開前の見直しをする。説明は GitHub の画面（下書きの編集）で入れる。API（`PATCH /releases/{id}`）で入れるときは `tag_name` も渡す（渡さないと下書きのタグが `untagged-…` に外れた。#26）
-5. 公開する。立ち上がっているアプリは、24時間以内に新しい版を知らせる（F-31）
-6. 初めての版、Mac の版を上げたときの確認（キーチェーンの案内。F-36 (5)）、Windows で初めて配るときは、手動のチェックリストを通す（test-strategy.md 2.）
+2. 版を上げる PR を作る。`package.json` の版、Release の「変わったこと」（`docs/build/release-notes/<版>.md`。5.）、版ごとの記録（integration-review.md 4.1）を入れる。「変わったこと」が無いと CI が落ちる（`test/config/release-notes.test.ts`）
+3. 公開前の見直し（security-rules.md 2.）の #2（禁止語）を手元で行う。#3・#4 は CI が PR ごとに見る
+4. 版の PR を `main` に入れ、`main` の CI が通ったら、`v1.2.3` のタグを付けて push する
+5. `release.yml` が、説明の入った下書きの Release を作り、Mac 用（DMG）と Windows 用（インストーラー）を置く
+6. 技術者が下書きを見直し、公開する。立ち上がっているアプリは、24時間以内に新しい版を知らせる（F-31）
+7. 初めての版、Mac の版を上げたときの確認（キーチェーンの案内。F-36 (5)）、Windows で初めて配るときは、手動のチェックリストを通す（test-strategy.md 2.）
+
+- **誰が行うか**（2026-12-03 技術者が決めた）: 版の PR のマージ（4.）・タグの push（4.）・公開（6.）は、技術者が行うか、技術者の指示で AI が行う。AI は版を出すとき、この3つを始めにまとめて技術者に確かめる。公開の前の下書きの見直しは技術者が行う
+- 下書きの説明を後で直すときは、GitHub の画面（下書きの編集）で直す。API（`PATCH /releases/{id}`）で直すときは `tag_name` も渡す（渡さないと下書きのタグが `untagged-…` に外れた。#26）。直した中身は `docs/build/release-notes/` にも戻す
 
 ---
 
 ## 5. Releases の説明の素案（F-30）
 
-```markdown
-## 対応する OS
-- macOS 13（Ventura）以降（Apple Silicon・Intel）
-- Windows 10・11（64bit）
+正は `docs/build/release-notes/` のファイル（2026-12-03 に、ここにあった素案を `common.md` に移した。文は変えていない）。
 
-## 入れ方
-- Mac: `github-inbox-<版>-universal.dmg` を開き、github-inbox をアプリケーションフォルダにドラッグします
-- Windows: `github-inbox-Setup-<版>.exe` を開きます（管理者の権限は要りません）
-
-## 初めて開くとき（署名していないため、OS の警告が出ます）
-- Mac: 「開けません」という警告で「完了」を押し、システム設定の「プライバシーとセキュリティ」で「このまま開く」を押します
-- Windows: 「Windows によって PC が保護されました」で「詳細情報」→「実行」を押します
-
-その後は、アプリの案内に沿って進めてください。
-
-## 版を上げたとき（Mac）
-- 新しい DMG から、アプリケーションフォルダの github-inbox を置き換えます
-- 初めて開くときと同じ警告が出ます。同じように「このまま開く」を押してください
-- 開くとキーチェーンの確認が1回出ます。「常に許可」を押してください（アプリも事前に案内します）
-```
+- `common.md`: 共通の雛形（対応する OS・入れ方・初めて開くとき・版を上げたとき（Mac））。`{version}` を版に置き換える
+- `<版>.md`（例 `0.1.4.md`）: 版ごとの「変わったこと」。1行目を `## <版> で変わったこと` にする
+- `release.yml` が、`<版>.md` → 空行 → `common.md`（`{version}` を置き換えたもの）の順につないで、下書きの説明にする
 
 - 案内するボタンは「常に許可」にした（⑭ S7a。「許可」だと同じ版でも開くたびに確認が出る。CR-014・D-037）。版を置き換えるたびに Gatekeeper の警告も出ることを ⑭ S7a で確かめ、「版を上げたとき」に足した。依頼者が文言を確かめた（2026-11-30。⑭ S7a。この素案で決めた）。詳しい手順書（F-37、S）は、この説明とアプリの案内で足りない人のためのもので、作るなら `docs/` ではなく Release か README に置く（AI案）。⑮ で README.md の「使い始める」「版を上げる」「困ったとき」に置いた（2026-11-30 技術者が決めた）。Releases の説明と README の入れ方は同じ中身にそろえる
 

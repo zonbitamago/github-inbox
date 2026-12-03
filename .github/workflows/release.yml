@@ -1,6 +1,7 @@
 # 配布物を作り、下書きの Release に置く（build-and-release.md 3.・4.）。Action はコミットの SHA で固定する（security-rules.md S-12）。
-# タグを付けて push するのは技術者。下書きに説明を入れ、公開前の見直しをしてから公開するのも技術者。
+# タグの push と公開は、技術者が行うか、技術者の指示で AI が行う。公開の前に技術者が下書きを見直す（build-and-release.md 4.）。
 # 下書きは draft のジョブが1つだけ作り、release のジョブ（electron-builder）はそこに配布物を上げる（#26）。
+# 下書きの説明は、版の PR に入れた docs/build/release-notes/<版>.md（変わったこと）と common.md（共通の雛形）から作る。
 name: release
 
 on:
@@ -31,6 +32,16 @@ jobs:
             echo "タグ ${GITHUB_REF_NAME} と package.json の版 ${expected} が合わない"
             exit 1
           fi
+      - name: 説明を作る（変わったこと＋共通の雛形。build-and-release.md 5.）
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          changes="docs/build/release-notes/${version}.md"
+          if [ ! -f "$changes" ]; then
+            echo "${changes} が無い（版の PR に入れる）"
+            exit 1
+          fi
+          { cat "$changes"; echo; sed "s/{version}/${version}/g" docs/build/release-notes/common.md; } > "$RUNNER_TEMP/release-notes.md"
       - name: 下書きの Release が無ければ1つ作る（あれば作らない。やり直しのとき）
         shell: bash
         env:
@@ -38,9 +49,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            echo "タグ ${GITHUB_REF_NAME} の Release はもうある"
+            echo "タグ ${GITHUB_REF_NAME} の Release はもうある（説明は変えない）"
           else
-            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "${GITHUB_REF_NAME#v}" --notes ""
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
 
   release:

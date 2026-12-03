@@ -1,14 +1,25 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { basename } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // coding-standards.md の決まりのうち、ESLint では見られないものを確かめる（coding-standards.md 9.）。
 // 決まりを変えるときは技術者に聞き、PR の本文で申告する（build-plan.md 6.3）。
 
+/**
+ * git が見ているファイル（登録したものと、まだ登録していない新しいもの）。
+ * .gitignore で外したもの（Finder が作る .DS_Store など）は、手元にあっても見ない。
+ */
 function filesUnder(dir: string): string[] {
-  return readdirSync(dir, { recursive: true, encoding: 'utf-8' })
-    .map((path) => join(dir, path))
-    .filter((path) => statSync(path).isFile())
+  return execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', '--', dir],
+    {
+      encoding: 'utf-8',
+    },
+  )
+    .split('\n')
+    .filter((path) => path !== '' && existsSync(path))
 }
 
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'

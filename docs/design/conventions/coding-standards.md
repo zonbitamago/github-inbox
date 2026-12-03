@@ -6,6 +6,7 @@
 - 更新: 2026-11-26 ⑫ の設計レビューを反映（DR-13・14）。2026-11-26 ⑭ S1 の後、10. の観点の多くを 9. の機械の検査に移した（技術者が決めた）
 - 更新: 2026-11-30 ⑭ S7a で、10. の Hardened Runtime・許可を 9. のテストに移し、10. と PR のひな形から外した（技術者が決めた）
 - 更新: 2026-11-30 ⑮ の統合レビューで、IPC の受け口の書き漏らし（型）と、デスクトップ通知と画面の言葉のずれ（契約のテスト）を 9. に足した（技術者が決めた。integration-review.md IR-29・IR-30）
+- 更新: 2026-12-03 ⑮ 版を出す流れを整え、公開前の見直しの #3・#4 と Release の説明を 9. に足した。ファイル名の検査は git が見ているファイルだけにした（技術者が決めた）
 
 **機械で拾えるものは ESLint・Prettier・TypeScript・テストで CI に強制する**（設計フレーム ⑪）。一覧は 9.。人が PR で見るのは、機械に移せない 10. の観点だけにする。新しい決まりを足すときは、まず機械で確かめられないかを考え、できないときは 10. に理由を書く。
 
@@ -130,7 +131,7 @@
 | `fetch` を `src/main/github/` 以外で使わない | ESLint `no-restricted-globals`（DR-13） |
 | 識別子は英語（3.） | ESLint `id-match` |
 | `notification` を単独で名前に使わない（3.） | ESLint `@typescript-eslint/naming-convention` |
-| ファイル名・フォルダ名の形（3.） | テスト（`test/config/coding-rules.test.ts`） |
+| ファイル名・フォルダ名の形（3.） | テスト（`test/config/coding-rules.test.ts`。git が見ているファイルだけ。`.gitignore` で外したもの（`.DS_Store` など）は見ない） |
 | 型の主張（`as`）・`!` を使わない（4.） | ESLint `@typescript-eslint/consistent-type-assertions`・`no-non-null-assertion` |
 | ESLint の例外には決まりの名前と理由を書く（4.）。要らなくなった例外を残さない | テスト（`coding-rules.test.ts`）、ESLint の `reportUnusedDisableDirectives` |
 | 画面の文言を部品に直接書かない（4.）。`src/renderer/i18n/` とテストは除く | ESLint `react/jsx-no-literals`、`no-restricted-syntax`（日本語の文字列。開発者向けの例外のメッセージは除く） |
@@ -148,6 +149,8 @@
 | GitHub に書き込む呼び出しが無い（REST は GET だけ、GraphQL に `mutation` が無い。`fetch` を呼ぶのは `github/client.ts` だけで、POST は GraphQL のために `client.ts` だけに許す） | テスト（`test/config/github-read-only.test.ts`。security-rules.md S-07。⑭ S2 から） |
 | 契約・判定（`src/shared/`・`src/main/core/`）を変えるときは、文書か変更要求を同じ PR で直す | CI（`scripts/check-contract-docs.ts`。build-plan.md 6.3。⑬ の凍結で足した） |
 | 決まり（検査の設定・テスト）を変えたら、PR の本文で申告する | CI（`scripts/check-guard-changes.ts`。build-plan.md 6.3） |
+| 公開前の見直しの #3（トークンの形）・#4（コミットのメールアドレス）（security-rules.md 2.） | CI（`ci.yml` の check で `npm run check:publish`。#2 の禁止語は語のリストが手元にしか無いので、リリースの前に手元で行う） |
+| 版の PR に Release の説明（`docs/build/release-notes/<版>.md`）がある・共通の雛形に F-30 の節がある（build-and-release.md 5.） | テスト（`test/config/release-notes.test.ts`） |
 | 凍結した契約・判定・トークン、検査の設定・テストを AI が書き換えるときは、技術者に確認が出る | Claude Code の `.claude/settings.json` の `permissions.ask`（build-plan.md 6.3） |
 
 - 決まりを変える（緩める・強める・例外を足す）ときは、技術者に聞く。変えたら PR の本文の「決まり（検査）を変えた」に印を付け、理由を書く

@@ -18,7 +18,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # 契約・判定の変更と文書の対応を、PR の基のコミットとの差分で見るため
+          # 契約・判定の変更と文書の対応を、PR の基のコミットとの差分で見るため。
+          # 公開前の見直し（check:publish）が、すべてのブランチ・タグの履歴を見るためでもある
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -39,6 +40,9 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: node scripts/check-guard-changes.ts
+      # 公開前の見直しの #3（トークンの形）・#4（コミットのメールアドレス）を PR の段で止める（security-rules.md 2.）。
+      # #2（禁止語）は語のリストが手元にしか無いので、ここでは飛ばされ、リリースの前に手元で行う
+      - run: npm run check:publish
       - run: npm run lint
       # コードの構造（どのフォルダがどこを読んでよいか・循環）。component-backend.md 3.1、component-frontend.md 7.
       - run: npm run check:structure
