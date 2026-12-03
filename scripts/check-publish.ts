@@ -1,7 +1,7 @@
 // 公開前の見直しの機械で行う部分（security-rules.md 2. の #2〜#4）。
 //   #2 禁止語リスト（.forbidden-words）の語が、コミットするファイルとコミットのメッセージに無い
 //   #3 トークンの形の文字列が無い
-//   #4 コミットの作成者・コミッターのメールアドレスが GitHub の noreply のもの
+//   #4 コミットの作成者・コミッターのメールアドレスが noreply のもの（GitHub のものと、Claude Code のもの）
 // 見つかった語そのものは出さない（禁止語リストの何行目か・どのファイルの何行目かだけを出す）。
 //
 // 使い方: node scripts/check-publish.ts
@@ -9,8 +9,10 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 
 const TOKEN = /\b(gh[opsur]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/
-// 利用者の noreply と、GitHub の画面でマージしたときのコミッター（GitHub 自身の noreply@github.com）
-const NOREPLY = /(@users\.noreply\.github\.com|^noreply@github\.com)$/
+// 利用者の noreply と、GitHub の画面でマージしたときのコミッター（GitHub 自身の noreply@github.com）と、
+// Claude Code のクラウドのセッションが作るコミット（作成者が Claude <noreply@anthropic.com>）。
+// どれも個人の情報を含まない決まった宛先（security-rules.md 2. の #4。2026-12-03 技術者が決めた）
+const NOREPLY = /(@users\.noreply\.github\.com|^noreply@github\.com|^noreply@anthropic\.com)$/
 
 function git(args: string[]): string {
   try {
