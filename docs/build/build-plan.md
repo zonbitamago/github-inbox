@@ -301,6 +301,11 @@ coding-standards.md 1.・9. と test-conventions.md 1. で名前が出ている�
 
 - **名前が設計に無く、AI が足したもの**: `vite`・`@vitejs/plugin-react`・`@eslint/js`・`globals`・`@testing-library/user-event`・`@types/*`。どれも上の道具を使うために要るもの。技術者が入れてよいとした（2026-11-26）
 - 入れないもの: Octokit（coding-standards.md 1.）、状態管理の部品（ADR-012）、ログの部品、CSS の部品
+- **版を上書きしているもの**（`package.json` の `overrides`。部品は足していない）:
+
+| パッケージ | 上書きした版 | 理由 | 外す時期 |
+| --- | --- | --- | --- |
+| `tar` | `^8.1.0` | 2026-12-02 に `tar` 7 系（`electron-builder` と `node-gyp` が使う）に重大度 high の弱点が公表され、CI の `npm audit --audit-level=high` が落ちた。直ったのは 8 系だけで、`electron-builder` 26 系・`node-gyp` は 7 系しか受け付けない。ほかの案件の多くも 8 系に上書きしている。8 系で壊れると報告があるのは `node-gyp` の使い方だけで、本アプリは C++ の部品が無く `node-gyp` を動かさない。`electron-builder` 自身はファイルを指定する書き方（8 系でも使える）。技術者が決めた（2026-12-03） | `electron-builder`（27 系の予定）が `tar` 8 を受け付けたら外す。Mac・Windows の配布物作りで確かめられるのは次の版を出すとき（失敗しても下書きの Release で止まる） |
 
 ---
 
