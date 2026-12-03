@@ -5,6 +5,7 @@ export const ja = {
   'common.loadFailed': '読み込めませんでした。アプリを開き直してください。',
   'common.bot': 'bot',
   'common.all': 'すべて',
+  'common.selectedCount': '{count} 件',
   'app.name': 'github-inbox',
   'onboarding.title': '使い始めの案内',
   'onboarding.stepList.applicationsFolder': 'アプリケーションフォルダ',
