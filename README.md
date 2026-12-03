@@ -147,7 +147,7 @@ npm run dev        # 開発用に立ち上げる（画面の変更はすぐ反�
 
 ### 検査とテスト
 
-CI（GitHub Actions）では、PR と `main` への push のたびに次を動かします（ほかに `npm audit` と、配布物にテスト用のコードが入っていないことも見る）。
+CI（GitHub Actions）では、PR と `main` への push のたびに次を動かします（ほかに `npm audit` と、配布物にテスト用のコードが入っていないこと、公開前の見直しのうちトークンの形とコミットのメールアドレス（`npm run check:publish`）も見る）。
 
 | コマンド | 何を見るか |
 | --- | --- |
@@ -172,7 +172,7 @@ README_SCREENSHOTS=1 npx playwright test -c test/e2e/playwright.config.ts readme
 
 ### 配布物を作る
 
-`v1.2.3` の形のタグを push すると、[`release.yml`](.github/workflows/release.yml) が Mac 用（DMG。universal）と Windows 用（インストーラー）を作り、下書きの Release に置きます。タグと `package.json` の版が合わなければ止まります。手順は [build-and-release.md](docs/design/conventions/build-and-release.md) 4.。
+`v1.2.3` の形のタグを push すると、[`release.yml`](.github/workflows/release.yml) が Mac 用（DMG。universal）と Windows 用（インストーラー）を作り、下書きの Release に置きます。タグと `package.json` の版が合わなければ止まります。下書きの説明は、版を上げる PR に入れた [`docs/build/release-notes/`](docs/build/release-notes/) のファイル（その版で変わったことと、共通の雛形）から作ります。手順は [build-and-release.md](docs/design/conventions/build-and-release.md) 4.。
 
 ### フォルダ
 
