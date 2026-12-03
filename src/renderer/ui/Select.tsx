@@ -9,8 +9,7 @@ export interface SelectOption {
 
 /**
  * 名前の付いた選択欄（component-frontend.md 2.3）。
- * field は名前を上に出す形。chip は名前を中に書いた形（一覧の絞り込み。検索の欄と同じ形で、選んだ値の幅。CR-018・CR-020）。
- * plain は名前を見せず、読み上げの名前だけ付ける形（設定の行。名前は行の左に出す。CR-020）
+ * field は名前を上に出す形。plain は名前を見せず、読み上げの名前だけ付ける形（設定の行。名前は行の左に出す。CR-020）
  */
 export function Select({
   label,
@@ -23,7 +22,7 @@ export function Select({
   value: string
   options: readonly SelectOption[]
   onChange: (value: string) => void
-  variant?: 'field' | 'chip' | 'plain'
+  variant?: 'field' | 'plain'
 }) {
   const id = useId()
   const items = options.map((option) => (
@@ -36,24 +35,6 @@ export function Select({
       <Icon name="chevron" size="sm" />
     </span>
   )
-  if (variant === 'chip') {
-    return (
-      <div className={styles.chip}>
-        <label htmlFor={id} className={styles.chipLabel}>
-          {label}
-        </label>
-        <select
-          id={id}
-          className={styles.chipSelect}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        >
-          {items}
-        </select>
-        {chevron}
-      </div>
-    )
-  }
   const select = (
     <span className={styles.box}>
       <select

@@ -8,10 +8,17 @@ import {
   githubEvent,
   type FakeAnswers,
 } from '../../../../test/support/fake-github-inbox-api'
+import { chooseFilter } from '../../../../test/support/filter-choices'
 import type { GitHubEvent } from '../../../shared/domain'
 import { createMainStore, type FocusRequest } from '../../main-store/main-store'
 import { MainStoreProvider } from '../../main-store/use-main-store'
 import { EventListPanel } from './EventListPanel'
+
+/** 開いている絞り込みの選択欄の、選択肢の名前（並びのまま） */
+const filterOptions = (name: string) =>
+  within(screen.getByRole('group', { name }))
+    .getAllByText(/./, { selector: 'label > span' })
+    .map((option) => option.textContent)
 
 const NOW = new Date('2026-01-31T12:00:00Z')
 
@@ -133,22 +140,32 @@ describe('絞り込み（F-13、AC-16）', () => {
 
   it('種類で絞る', async () => {
     await renderPanel(events)
-    await userEvent.selectOptions(screen.getByLabelText('種類'), 'CI の結果')
+    await chooseFilter('種類', 'CI の結果')
     expect(rows()).toHaveLength(1)
     expect(rows()[0]?.textContent).toContain('CI: 文言を直す')
   })
 
-  it('リポジトリで絞る。選択肢は一覧にあるリポジトリ', async () => {
+  // D-041: 同じ項目の中で複数選ぶと、どれかに当たる出来事が出る
+  it('種類を複数選ぶと、どれかに当たる出来事が出る', async () => {
     await renderPanel(events)
-    const select = screen.getByLabelText('リポジトリ')
-    expect(
-      within(select)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['すべて', 'alice/tools', 'example-org/api', 'example-org/app'])
-    await userEvent.selectOptions(select, 'example-org/app')
+    await chooseFilter('種類', 'CI の結果', 'レビュー')
+    expect(rows()).toHaveLength(2)
+    expect(rows()[0]?.textContent).toContain('検索を速くする')
+    expect(rows()[1]?.textContent).toContain('CI: 文言を直す')
+  })
+
+  it('リポジトリで絞る。選択肢は一覧にあるリポジトリで、複数選べる', async () => {
+    await renderPanel(events)
+    await chooseFilter('リポジトリ', 'example-org/app')
+    expect(filterOptions('リポジトリ')).toEqual([
+      'alice/tools',
+      'example-org/api',
+      'example-org/app',
+    ])
     expect(rows()).toHaveLength(1)
     expect(rows()[0]?.textContent).toContain('ログイン画面')
+    await chooseFilter('リポジトリ', 'alice/tools')
+    expect(rows()).toHaveLength(2)
   })
 
   it('条件に合うものが無ければその旨を出し、絞り込みを解くと元に戻る', async () => {
@@ -196,7 +213,7 @@ describe('探した語の強調（D-032）', () => {
 
   it('文字で探していなければ（種類・リポジトリだけで絞っても）強調しない', async () => {
     await renderPanel([comment, review])
-    await userEvent.selectOptions(screen.getByLabelText('種類'), 'レビュー')
+    await chooseFilter('種類', 'レビュー')
     expect(marks(rowFor('検索を速くする'))).toEqual([])
   })
 })

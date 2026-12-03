@@ -6,6 +6,7 @@ export const en: Record<keyof typeof ja, string> = {
   'common.loadFailed': 'Could not load. Please reopen the app.',
   'common.bot': 'bot',
   'common.all': 'All',
+  'common.selectedCount': '{count} selected',
   'app.name': 'github-inbox',
   'onboarding.title': 'Getting started',
   'onboarding.stepList.applicationsFolder': 'Applications folder',

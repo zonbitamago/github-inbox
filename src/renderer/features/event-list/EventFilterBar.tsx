@@ -1,17 +1,19 @@
 // 出来事の一覧の絞り込みの帯（component-frontend.md 2.2 の EventFilterBar。文字・種類・リポジトリ。F-13）。
+// 種類・リポジトリは複数選べる（D-041）。
 import { EVENT_TYPES, type EventType } from '../../../shared/domain'
-import { useT } from '../../i18n'
+import { fillMessage, useT } from '../../i18n'
 import { Button } from '../../ui/Button'
-import { Select } from '../../ui/Select'
+import { MultiSelect } from '../../ui/MultiSelect'
 import { TextInput } from '../../ui/TextInput'
 import { NO_FILTER, isFiltering, type EventFilter } from './filter-events'
 import styles from './EventFilterBar.module.css'
 
-/** 選択欄の「すべて」の値 */
-const ALL = ''
-
 const isEventType = (value: string): value is EventType =>
   EVENT_TYPES.some((type) => type === value)
+
+/** リポジトリの選択肢。一覧から消えても、選んでいるものは外せるように残す（名前の順） */
+const repositoryChoices = (repositories: readonly string[], chosen: readonly string[]) =>
+  [...new Set([...repositories, ...chosen])].toSorted((a, b) => a.localeCompare(b))
 
 export function EventFilterBar({
   filter,
@@ -23,6 +25,10 @@ export function EventFilterBar({
   onChange: (filter: EventFilter) => void
 }) {
   const t = useT()
+  const common = {
+    noneLabel: t('common.all'),
+    manyLabel: (count: number) => fillMessage(t('common.selectedCount'), { count }),
+  }
   return (
     <div role="search" aria-label={t('eventList.filter.label')} className={styles.bar}>
       <div className={styles.text}>
@@ -33,25 +39,22 @@ export function EventFilterBar({
           onChange={(text) => onChange({ ...filter, text })}
         />
       </div>
-      <Select
-        variant="chip"
+      <MultiSelect
+        {...common}
         label={t('eventList.filter.type')}
-        value={filter.type ?? ALL}
-        options={[
-          { value: ALL, label: t('common.all') },
-          ...EVENT_TYPES.map((type) => ({ value: type, label: t(`eventType.${type}`) })),
-        ]}
-        onChange={(value) => onChange({ ...filter, type: isEventType(value) ? value : undefined })}
+        values={filter.types}
+        options={EVENT_TYPES.map((type) => ({ value: type, label: t(`eventType.${type}`) }))}
+        onChange={(values) => onChange({ ...filter, types: values.filter(isEventType) })}
       />
-      <Select
-        variant="chip"
+      <MultiSelect
+        {...common}
         label={t('eventList.filter.repository')}
-        value={filter.repository ?? ALL}
-        options={[
-          { value: ALL, label: t('common.all') },
-          ...repositories.map((repository) => ({ value: repository, label: repository })),
-        ]}
-        onChange={(value) => onChange({ ...filter, repository: value === ALL ? undefined : value })}
+        values={filter.repositories}
+        options={repositoryChoices(repositories, filter.repositories).map((repository) => ({
+          value: repository,
+          label: repository,
+        }))}
+        onChange={(values) => onChange({ ...filter, repositories: values })}
       />
       {isFiltering(filter) ? (
         <Button variant="ghost" onClick={() => onChange(NO_FILTER)}>
