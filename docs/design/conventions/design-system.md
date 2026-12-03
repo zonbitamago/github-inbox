@@ -3,7 +3,7 @@
 ## ステータス
 
 v1.1（B2 ティール。色と太さの使い所を絞った）
-最終更新: 2026-12-01　合意者: 依頼者（方向と見本。D-038）・技術者（CR-018・CR-020）
+最終更新: 2026-12-03　合意者: 依頼者（方向と見本。D-038）・技術者（CR-018・CR-020）
 
 - 入力: [non-functional.md](../quality/non-functional.md) 4.・Q-17、[component-frontend.md](../components/component-frontend.md)、decisions.md D-023・D-027・D-038
 - 設計フレーム 付録3 の形に沿う。`docs/requirements/mockup/` の見た目は使わない（AGENTS.md）
@@ -136,6 +136,7 @@ CSS の変数として `src/renderer/styles/tokens.css` に置く。ライトと
 | 案内の手順の一覧（`ui/StepList`。CR-019） | 左の列（地は `color-toolbar`、右に `color-toolbar-border` の線）に並べる。済ませた手順は `color-primary` の丸にチェック、飛ばした手順は `color-text-mute` の輪に番号で文字は `color-text`、今の手順は地を `color-surface-selected` にして文字を太字・輪を `color-primary`、この後の手順は `color-text-mute` の輪と文字。読み上げでは今の手順に `aria-current="step"`、済ませた・飛ばしたことを文字で添える |
 | 手順が1つの画面（`ui/Card`。CR-019） | 地を `color-surface` にし、真ん中に `color-bg` のカード（`color-border` の線・`radius-lg`・`shadow-1`） |
 | 検索の欄と選択欄（一覧の絞り込み。CR-020） | 同じ形にする: `color-bg` の地、`color-border` の線、`radius-md`、`font-body`、上下の余白 `space-1`（高さがそろう）。印は `color-text-mute`。選択欄は名前（`color-text-mute`）と値（`color-text`。太字にしない）を中に書き、選んだ値の幅にする。検索の欄だけが残りの幅に伸びる |
+| 複数選べる選択欄（`ui/MultiSelect`。一覧の絞り込み。CR-021） | 帯の形は上の選択欄と同じ。値は、何も選んでいなければ「すべて」、1つならその名前、2つ以上なら「N 件」。押すと、すぐ下（`space-1` 空ける）に選択肢の一覧を開き、一覧の行の上に重ねる。左端は選択欄にそろえ、窓の右端からはみ出すなら右端を選択欄にそろえる。一覧の見た目は `color-bg` の地、`color-border` の線、`radius-md`、`shadow-1`。幅は選択欄より狭くしない。高さは `space-5` の 12 倍までで、超えたらスクロール。選択肢はチェックボックスの形（`accent-color` に `color-primary`）と名前（`color-text`・`font-body`）で、指を載せた行は `color-surface-hover` |
 | 設定の画面（CR-020） | 地を `color-surface` にし、中身を幅 720px（`space-5` の 30 倍）で真ん中に置く。節ごとに見出しと、`color-bg`・`color-border`・`radius-lg` の枠で囲んだ行の組。行は左に項目名と説明（`color-text-mute`・`font-caption`）、右に操作。上の帯は左に「＜ 戻る」、その右に題名 |
 | 切り替えスイッチ（`ui/Toggle` の switch。CR-020） | 横長の丸（`radius-full`）。オフは地 `color-text-mute`・つまみ `color-bg`、オンは地 `color-primary`・つまみ `color-on-primary`。項目がいくつも並ぶ所（デスクトップ通知の種類）はチェックボックスの形のまま（`accent-color` に `color-primary`） |
 | 控えめなボタン（`ui/Button` の quiet。CR-020） | 枠も地も無く、`color-text-mute` の文字。主なボタンの隣の「飛ばす」など、押せるが勧めない操作 |
@@ -177,3 +178,4 @@ CSS の変数として `src/renderer/styles/tokens.css` に置く。ライトと
 | 2026-12-01 | v1（B2 ティール）。方向（1.）、色の全部の値、`font-badge` の行間を変えた。`color-toolbar`・`color-toolbar-border`・`color-toolbar-hover`・`color-chip`・`color-chip-border`・`space-toolbar`・`space-window-controls`・`radius-full` を足した。アイコンを使うことにし（6.）、出来事の種類と PR の状態をラベルから文字にした（2.2） | CR-018・D-038（受け入れの期間中に依頼者が見本から選んだ） | 全画面 |
 | 2026-12-01 | 6. に、使い始めの案内の手順の一覧と、手順が1つの画面のカードの見せ方を足した。トークンの名前と値は変えていない | CR-019・D-039（受け入れの期間中に依頼者が見本から選んだ） | 使い始めの案内・認証し直す画面・キーチェーンの案内 |
 | 2026-12-01 | v1.1。1. に主色と太字の使い所を絞ることを、2.1 にトークンの使う場所を、3. に行のタイトルの太さ（600）を、4. に角丸の使う場所を、6. に検索の欄と選択欄・設定の画面・切り替えスイッチ・控えめなボタンを書いた。トークンの名前と値は変えていない（上の帯の色も残す） | CR-020・D-040（受け入れの期間中に技術者が見本から選んだ） | 一覧の画面・設定の画面・使い始めの案内 |
+| 2026-12-03 | 6. に、複数選べる選択欄（開いた一覧）の見せ方を足した。トークンの名前と値は変えていない | CR-021・D-041（受け入れの期間中に技術者が決めた） | 一覧の絞り込み |

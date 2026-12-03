@@ -1,0 +1,87 @@
+/* 一覧の絞り込みの、複数選べる選択欄（design-system.md 6.。D-041） */
+.root {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* 検索の欄と同じ形で、名前を中に書き、今の値の幅にする。狭いときは値の文字を省いて縮む（CR-018・CR-020） */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--font-body);
+  cursor: pointer;
+}
+
+.chipLabel {
+  flex: none;
+  color: var(--color-text-mute);
+  white-space: nowrap;
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 開く印 */
+.chevron {
+  display: flex;
+  flex: none;
+  color: var(--color-text-mute);
+}
+
+/* 開いた選択肢の一覧。一覧の行の上に重ねる。リポジトリが多くても伸びすぎないよう、高さを抑えてスクロールする */
+.list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  max-height: calc(var(--space-5) * 12);
+  overflow-y: auto;
+  padding: var(--space-1) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-1);
+}
+
+/* 窓の右端からはみ出すときは、選択欄の右端にそろえる */
+.list[data-align='end'] {
+  right: 0;
+  left: auto;
+}
+
+/* 選択肢の1行。チェックボックスの形のまま、色だけ主色にする（design-system.md 6. のデスクトップ通知の種類と同じ） */
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-text);
+  font: var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--color-surface-hover);
+}
+
+.checkbox {
+  margin: 0;
+  accent-color: var(--color-primary);
+}

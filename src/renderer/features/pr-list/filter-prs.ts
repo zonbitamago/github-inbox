@@ -6,30 +6,32 @@ import { searchWords } from '../../ui/highlight'
 export const ANY_REASON = 'any'
 export type ReasonFilter = WaitingReason | typeof ANY_REASON
 
+/**
+ * 状態・リポジトリ・理由は複数選べる。空なら絞らない。同じ項目の中では選んだどれかに当たる PR を、
+ * 項目どうしはすべてに当たる PR を残す（D-041）
+ */
 export interface PrFilter {
   /** 空なら絞らない。空白で区切った語を、すべて含む PR だけを残す（大文字と小文字は区別しない） */
   text: string
-  /** undefined なら絞らない */
-  state: PullRequestState | undefined
-  /** "owner/name"。undefined なら絞らない */
-  repository: string | undefined
-  /** undefined なら絞らない */
-  reason: ReasonFilter | undefined
+  states: readonly PullRequestState[]
+  /** "owner/name" */
+  repositories: readonly string[]
+  reasons: readonly ReasonFilter[]
 }
 
 export const NO_FILTER: PrFilter = {
   text: '',
-  state: undefined,
-  repository: undefined,
-  reason: undefined,
+  states: [],
+  repositories: [],
+  reasons: [],
 }
 
 export function isFiltering(filter: PrFilter): boolean {
   return (
     filter.text.trim() !== '' ||
-    filter.state !== undefined ||
-    filter.repository !== undefined ||
-    filter.reason !== undefined
+    filter.states.length > 0 ||
+    filter.repositories.length > 0 ||
+    filter.reasons.length > 0
   )
 }
 
@@ -53,9 +55,16 @@ function matchesReason(item: PullRequestItem, reason: ReasonFilter): boolean {
 export function filterPrs(items: readonly PullRequestItem[], filter: PrFilter): PullRequestItem[] {
   const words = searchWords(filter.text)
   return items.filter((item) => {
-    if (filter.state !== undefined && item.state !== filter.state) return false
-    if (filter.repository !== undefined && item.repository !== filter.repository) return false
-    if (filter.reason !== undefined && !matchesReason(item, filter.reason)) return false
+    if (filter.states.length > 0 && !filter.states.includes(item.state)) return false
+    if (filter.repositories.length > 0 && !filter.repositories.includes(item.repository)) {
+      return false
+    }
+    if (
+      filter.reasons.length > 0 &&
+      !filter.reasons.some((reason) => matchesReason(item, reason))
+    ) {
+      return false
+    }
     if (words.length === 0) return true
     const text = searchableText(item)
     return words.every((word) => text.includes(word))
