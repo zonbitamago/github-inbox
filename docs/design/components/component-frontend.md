@@ -15,6 +15,7 @@
 - 更新: 2026-11-30 ⑮ の統合レビューで、作らなかった部品（2.2・2.3）を実装に合わせて書き戻した（integration-review.md IR-26）
 - 更新: 2026-12-01 使い始めの案内を「左に手順の一覧」の形にし、手順が1つの画面を真ん中のカードにした（CR-019・D-039。2.・3.）
 - 更新: 2026-12-01 左右に並べるときの見出しを上の帯に置き、設定の画面を6つの節と行の形にし、案内の手順3に「次へ」と「飛ばす」を並べた（CR-020・D-040。2.・3.）
+- 更新: 2026-12-03 一覧の絞り込みの選択欄を複数選べるようにし、`ui/MultiSelect` を足した（CR-021・D-041。2.）
 
 見た目（色・書体・余白・角丸、ライトとダーク）は ⑪ の design-system.md に従う。ここでは部品の分け方と、状態の持ち主だけを決める。`docs/requirements/mockup/` は見た目の土台にしない（AGENTS.md）。
 
@@ -54,8 +55,8 @@
 
 | Feature | 部品 | 要件 |
 | --- | --- | --- |
-| `event-list` | `EventListPanel`、`EventFilterBar`（文字・種類・リポジトリ）、`EventRow`（種類・レビューの結果か CI の結果・チーム宛て・対象・リポジトリ・誰が（bot の印）・いつ・抜粋。押すと GitHub のページを開く）、絞り込みの関数 `filterEvents`（⑭ S3b: 文字は、空白で区切った語をすべて含むもの。探すのは対象のタイトル・リポジトリと番号・誰が・抜粋・CI の結果。探した語は行の中で強調する。D-032） | F-11・F-12・F-13・F-32、AC-15・16・34 |
-| `pr-list` | `PrListPanel`、`PrFilterBar`（文字・状態・リポジトリ・自分待ちの理由。理由には「自分待ちの理由あり（どれか1つ）」も入れる）、`PrRow`（タイトル・リポジトリと番号・状態・作成者・更新・理由のラベル）、リロードと「すべてのリンクをコピー」のボタン（別の部品にせず `PrListPanel` の中の `Button`。⑮ で書き戻した）、絞り込みの関数 `filterPrs`（⑭ S5: 文字は出来事の一覧と同じく、空白で区切った語をすべて含むもの。探すのはタイトル・リポジトリと番号・作成者で、探した語は行の中で強調する（D-032）。リロードは見出しの行のボタンで、取得中は「取得しています」、取れなかった理由は一覧の上に出し、前の一覧は残す。見出しの行に期間と最後に取った時刻も出す。`CopyAllLinksButton` は S6） | F-14〜F-18・F-20・F-34、AC-17〜22・36 |
+| `event-list` | `EventListPanel`、`EventFilterBar`（文字・種類・リポジトリ。種類・リポジトリは `MultiSelect` で複数選べ、同じ項目の中は選んだどれかに当たるもの、項目どうしはすべてに当たるもの。CR-021）、`EventRow`（種類・レビューの結果か CI の結果・チーム宛て・対象・リポジトリ・誰が（bot の印）・いつ・抜粋。押すと GitHub のページを開く）、絞り込みの関数 `filterEvents`（⑭ S3b: 文字は、空白で区切った語をすべて含むもの。探すのは対象のタイトル・リポジトリと番号・誰が・抜粋・CI の結果。探した語は行の中で強調する。D-032） | F-11・F-12・F-13・F-32、AC-15・16・34 |
+| `pr-list` | `PrListPanel`、`PrFilterBar`（文字・状態・リポジトリ・自分待ちの理由。理由には「自分待ちの理由あり（どれか1つ）」も入れる。状態・リポジトリ・理由は `MultiSelect` で複数選べ、同じ項目の中は選んだどれかに当たるもの、項目どうしはすべてに当たるもの。選んだリポジトリは、一覧から消えても選択肢に残す。CR-021）、`PrRow`（タイトル・リポジトリと番号・状態・作成者・更新・理由のラベル）、リロードと「すべてのリンクをコピー」のボタン（別の部品にせず `PrListPanel` の中の `Button`。⑮ で書き戻した）、絞り込みの関数 `filterPrs`（⑭ S5: 文字は出来事の一覧と同じく、空白で区切った語をすべて含むもの。探すのはタイトル・リポジトリと番号・作成者で、探した語は行の中で強調する（D-032）。リロードは見出しの行のボタンで、取得中は「取得しています」、取れなかった理由は一覧の上に出し、前の一覧は残す。見出しの行に期間と最後に取った時刻も出す。`CopyAllLinksButton` は S6） | F-14〜F-18・F-20・F-34、AC-17〜22・36 |
 | `status` | `IngestStatusBanner`（受け取れていない理由と、できること: サインインし直す・待つ）、`DesktopNotificationBanner`（失敗の理由・出せなかった時刻と直し方: OS の設定を開く・アプリケーションフォルダへ移す。⑭ S4 では OS の設定を開くだけ作り、移す操作は S6 の手順1と合わせて足す。それまでは文言で移すよう伝える）、`UpdateBanner`（新しい版と Releases を開く）。⑭ S6b: 帯の「アプリケーションフォルダに移して開き直す」（`MoveToApplicationsFolderButton`）、「OS の通知の設定を開く」（`OpenDesktopNotificationSettingsButton`）、試しのデスクトップ通知（`DesktopNotificationCheck`。3. の手順4と設定の画面で使う）もここに置き、Page で組む。新しい版の帯は「新しい版 1.2.3 が出ています。」と「ダウンロードのページを開く」 | N-08・N-09・F-31、AC-14・31・38 |
 | `auth` | `PatPanel`（作り方の手順・`repo` スコープの説明・作成ページへのリンク・貼り付け欄）。デバイスフローの `DeviceFlowPanel` は CR-007 でやめた | F-27・F-36 (2) |
 | `onboarding` | 3. の各手順の部品（⑭ S6b: 手順の枠 `OnboardingStep`（手順 n / m・見出し・戻る・進む）、手順3の中身、手順5の中身（自動起動の切り替えを含む）、サインインしているアカウント。手順1・4の中身は `status` の部品を `OnboardingPage` で組む） | F-36 |
@@ -63,7 +64,7 @@
 
 ### 2.3 UI（使い回す小さな部品）
 
-`Button`（primary・secondary・ghost・quiet。アイコンを文字の前に添えられる。quiet は CR-020）、`Badge`（理由・結果のラベル）、`TextInput`（field・search）、`Select`（field・chip・plain。chip は CR-020 で検索の欄と同じ四角い形にした。plain は名前を見せず読み上げの名前だけ付ける。設定の行で使う）、`Toggle`（checkbox・switch。switch は CR-020）、`Tabs`、`SplitView`（左右に並べる）、`Banner`、`EmptyState`、`Icon`（線で描いた SVG。部品は足さない）、`IconButton`（アイコンだけのボタン。読み上げの名前を必ず付ける）、`TitleBar`（画面の上の帯。Mac ではタイトルバーを兼ね、掴んで窓を動かせる。CR-018）、`StepList`（使い始めの案内の手順の一覧。済んだ・飛ばした・今・この後。CR-019）、`WindowDragArea`（上の帯を置かない画面で、Mac だけ上端を掴んで窓を動かす場所。CR-019）、`Card`（手順が1つの画面の真ん中のカード。CR-019）。`Toast`・`ListRow`・`Spinner`・`Dialog` は、⑪ で挙げたが ⑭ で要る画面が無く、作らなかった（読み込み中は文字で出す。design-system.md 6.。⑮ で書き戻した）。⑭ S5 で、2つの一覧が使う探した語の強調（`HighlightedText`・`highlight.ts`）と時計（`use-now.ts`）も置いた。`Tabs` は WAI-ARIA のタブの形（左右の矢印・Home・End で選び直す）で、選んでいないタブの中身は消さずに隠す（絞り込みを切り替えで失わないため）。色や余白は design-system.md の値（CSS の変数）だけを使う。アイコンは v0 では使わなかった（DR-18）が、CR-018（D-038）で使うことにした。部品（npm のパッケージ）は足さず、`Icon` に SVG を直接書く。行の印（どの印をどの色で出すか）は、各 Feature の純粋な関数（`pr-list/pr-icon.ts`・`event-list/event-icon.ts`）で決める（design-system.md 6.）。
+`Button`（primary・secondary・ghost・quiet。アイコンを文字の前に添えられる。quiet は CR-020）、`Badge`（理由・結果のラベル）、`TextInput`（field・search）、`Select`（field・plain。plain は名前を見せず読み上げの名前だけ付ける。設定の行で使う。一覧の絞り込みの chip は CR-021 で `MultiSelect` に移した）、`MultiSelect`（一覧の絞り込みの、複数選べる選択欄。名前を中に書いた四角い形で、押すとチェックボックスの一覧が開く（窓の右端からはみ出すなら、選択欄の右端にそろえる）。Esc・外を押す・Tab で外に出ると閉じる。読み上げの名前は「名前: 今の値」で、開いているかを `aria-expanded` で伝える。CR-021）、`Toggle`（checkbox・switch。switch は CR-020）、`Tabs`、`SplitView`（左右に並べる）、`Banner`、`EmptyState`、`Icon`（線で描いた SVG。部品は足さない）、`IconButton`（アイコンだけのボタン。読み上げの名前を必ず付ける）、`TitleBar`（画面の上の帯。Mac ではタイトルバーを兼ね、掴んで窓を動かせる。CR-018）、`StepList`（使い始めの案内の手順の一覧。済んだ・飛ばした・今・この後。CR-019）、`WindowDragArea`（上の帯を置かない画面で、Mac だけ上端を掴んで窓を動かす場所。CR-019）、`Card`（手順が1つの画面の真ん中のカード。CR-019）。`Toast`・`ListRow`・`Spinner`・`Dialog` は、⑪ で挙げたが ⑭ で要る画面が無く、作らなかった（読み込み中は文字で出す。design-system.md 6.。⑮ で書き戻した）。⑭ S5 で、2つの一覧が使う探した語の強調（`HighlightedText`・`highlight.ts`）と時計（`use-now.ts`）も置いた。`Tabs` は WAI-ARIA のタブの形（左右の矢印・Home・End で選び直す）で、選んでいないタブの中身は消さずに隠す（絞り込みを切り替えで失わないため）。色や余白は design-system.md の値（CSS の変数）だけを使う。アイコンは v0 では使わなかった（DR-18）が、CR-018（D-038）で使うことにした。部品（npm のパッケージ）は足さず、`Icon` に SVG を直接書く。行の印（どの印をどの色で出すか）は、各 Feature の純粋な関数（`pr-list/pr-icon.ts`・`event-list/event-icon.ts`）で決める（design-system.md 6.）。
 
 ---
 

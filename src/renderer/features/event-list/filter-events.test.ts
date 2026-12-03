@@ -60,24 +60,38 @@ describe('出来事の一覧の絞り込み（F-13）', () => {
   })
 
   it('種類で絞る', () => {
-    expect(ids({ type: 'ci' })).toEqual(['WFR_1#1'])
+    expect(ids({ types: ['ci'] })).toEqual(['WFR_1#1'])
+  })
+
+  // D-041: 同じ項目の中で複数選ぶと、どれかに当たるものを残す
+  it('種類を複数選ぶと、どれかに当たるもの', () => {
+    expect(ids({ types: ['ci', 'comment'] })).toEqual(['IC_1', 'WFR_1#1'])
   })
 
   it('リポジトリで絞る', () => {
-    expect(ids({ repository: 'example-org/app' })).toEqual(['IC_1'])
+    expect(ids({ repositories: ['example-org/app'] })).toEqual(['IC_1'])
   })
 
-  it('条件は重ねて使う', () => {
-    expect(ids({ repository: 'example-org/api', type: 'review', text: 'carol' })).toEqual(['PRR_1'])
-    expect(ids({ repository: 'example-org/api', type: 'comment' })).toEqual([])
+  it('リポジトリを複数選ぶと、どれかに当たるもの', () => {
+    expect(ids({ repositories: ['alice/tools', 'example-org/api'] })).toEqual(['PRR_1', 'WFR_1#1'])
+  })
+
+  it('条件は重ねて使う（項目どうしは、すべてに当たるもの）', () => {
+    expect(ids({ repositories: ['example-org/api'], types: ['review'], text: 'carol' })).toEqual([
+      'PRR_1',
+    ])
+    expect(ids({ repositories: ['example-org/api'], types: ['comment'] })).toEqual([])
+    expect(ids({ repositories: ['example-org/api', 'alice/tools'], types: ['ci'] })).toEqual([
+      'WFR_1#1',
+    ])
   })
 
   it.each([
     ['条件が無い', NO_FILTER, false],
     ['空白だけの文字', { ...NO_FILTER, text: '  ' }, false],
     ['文字', { ...NO_FILTER, text: 'a' }, true],
-    ['種類', { ...NO_FILTER, type: 'ci' }, true],
-    ['リポジトリ', { ...NO_FILTER, repository: 'alice/tools' }, true],
+    ['種類', { ...NO_FILTER, types: ['ci'] }, true],
+    ['リポジトリ', { ...NO_FILTER, repositories: ['alice/tools'] }, true],
   ] satisfies [string, EventFilter, boolean][])(
     '絞り込み中か: %s → %s',
     (_name, filter, expected) => {

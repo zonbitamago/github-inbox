@@ -2,19 +2,22 @@
 import type { EventType, GitHubEvent } from '../../../shared/domain'
 import { searchWords } from '../../ui/highlight'
 
+/**
+ * 種類・リポジトリは複数選べる。空なら絞らない。同じ項目の中では選んだどれかに当たる出来事を、
+ * 項目どうしはすべてに当たる出来事を残す（D-041）
+ */
 export interface EventFilter {
   /** 空なら絞らない。空白で区切った語を、すべて含む出来事だけを残す（大文字と小文字は区別しない） */
   text: string
-  /** undefined なら絞らない */
-  type: EventType | undefined
-  /** "owner/name"。undefined なら絞らない */
-  repository: string | undefined
+  types: readonly EventType[]
+  /** "owner/name" */
+  repositories: readonly string[]
 }
 
-export const NO_FILTER: EventFilter = { text: '', type: undefined, repository: undefined }
+export const NO_FILTER: EventFilter = { text: '', types: [], repositories: [] }
 
 export function isFiltering(filter: EventFilter): boolean {
-  return filter.text.trim() !== '' || filter.type !== undefined || filter.repository !== undefined
+  return filter.text.trim() !== '' || filter.types.length > 0 || filter.repositories.length > 0
 }
 
 /** 一覧の行に出すリポジトリと番号（"owner/name #123"）。探すときも同じ形で探す（見たまま強調できるように） */
@@ -40,8 +43,8 @@ function searchableText(event: GitHubEvent): string {
 export function filterEvents(events: readonly GitHubEvent[], filter: EventFilter): GitHubEvent[] {
   const words = searchWords(filter.text)
   return events.filter((event) => {
-    if (filter.type !== undefined && event.type !== filter.type) return false
-    if (filter.repository !== undefined && event.target.repository !== filter.repository) {
+    if (filter.types.length > 0 && !filter.types.includes(event.type)) return false
+    if (filter.repositories.length > 0 && !filter.repositories.includes(event.target.repository)) {
       return false
     }
     if (words.length === 0) return true

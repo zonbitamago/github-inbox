@@ -10,6 +10,7 @@ import {
   pullRequestItem,
   type FakeAnswers,
 } from '../../../../test/support/fake-github-inbox-api'
+import { chooseFilter } from '../../../../test/support/filter-choices'
 import type { AppState } from '../../../shared/ipc-contract'
 import { createMainStore } from '../../main-store/main-store'
 import { MainStoreProvider } from '../../main-store/use-main-store'
@@ -285,10 +286,7 @@ describe('出来事の一覧と PR の一覧のタブ', () => {
   it('タブを切り替えても、それぞれの絞り込みは残る', async () => {
     await renderPage(appState())
     await userEvent.click(screen.getByRole('tab', { name: 'PR' }))
-    await userEvent.selectOptions(
-      within(panelOf('PR')).getByRole('combobox', { name: '状態' }),
-      'マージ済み',
-    )
+    await chooseFilter('状態', 'マージ済み')
     await userEvent.click(screen.getByRole('tab', { name: '出来事' }))
     await userEvent.click(screen.getByRole('tab', { name: 'PR' }))
     expect(within(panelOf('PR')).getAllByRole('listitem')).toHaveLength(1)

@@ -28,41 +28,6 @@
   cursor: pointer;
 }
 
-/* 一覧の絞り込みの選択欄（CR-018・CR-020）。検索の欄と同じ形で、名前を中に書き、選んだ値の幅にする。狭いときは値の文字を省いて縮む */
-.chip {
-  position: relative;
-  display: inline-flex;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: 0 0 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: var(--font-body);
-}
-
-.chipLabel {
-  flex: none;
-  color: var(--color-text-mute);
-  white-space: nowrap;
-}
-
-.chipSelect {
-  appearance: none;
-  field-sizing: content;
-  min-width: 0;
-  padding: var(--space-1) var(--space-5) var(--space-1) 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
 /* 開く印。押せるのは選択欄なので、印は押した操作を受けない */
 .chevron {
   position: absolute;

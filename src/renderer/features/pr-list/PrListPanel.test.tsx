@@ -9,10 +9,17 @@ import {
   pullRequestItem,
   type FakeAnswers,
 } from '../../../../test/support/fake-github-inbox-api'
+import { chooseFilter } from '../../../../test/support/filter-choices'
 import type { AppState, PrListSnapshot } from '../../../shared/ipc-contract'
 import { createMainStore } from '../../main-store/main-store'
 import { MainStoreProvider, useMainSnapshot } from '../../main-store/use-main-store'
 import { PrListPanel } from './PrListPanel'
+
+/** 開いている絞り込みの選択欄の、選択肢の名前（並びのまま） */
+const filterOptions = (name: string) =>
+  within(screen.getByRole('group', { name }))
+    .getAllByText(/./, { selector: 'label > span' })
+    .map((option) => option.textContent)
 
 const NOW = new Date('2026-01-31T12:00:00Z')
 
@@ -180,29 +187,59 @@ describe('絞り込み（F-18、AC-22）', () => {
 
   it('状態で絞り込む', async () => {
     await renderPanel()
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: '状態' }), 'マージ済み')
+    await chooseFilter('状態', 'マージ済み')
     expect(rows().map((row) => row.textContent)).toEqual([expect.stringContaining('依存の更新')])
   })
 
-  it('リポジトリで絞り込む（選択肢は一覧にあるリポジトリ）', async () => {
+  // D-041: 同じ項目の中で複数選ぶと、どれかに当たる PR が出る
+  it('状態を複数選ぶと、どれかに当たる PR が出る。外すと戻る', async () => {
     await renderPanel()
-    const select = screen.getByRole('combobox', { name: 'リポジトリ' })
-    expect(
-      within(select)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['すべて', 'example-org/api', 'example-org/app', 'example-org/mobile'])
-    await userEvent.selectOptions(select, 'example-org/api')
+    await chooseFilter('状態', 'マージ済み', '下書き')
+    expect(rows().map((row) => row.textContent)).toEqual([
+      expect.stringContaining('依存の更新'),
+      expect.stringContaining('下書きの変更'),
+    ])
+    await chooseFilter('状態', 'マージ済み')
+    expect(rows().map((row) => row.textContent)).toEqual([expect.stringContaining('下書きの変更')])
+  })
+
+  it('リポジトリで絞り込む（選択肢は一覧にあるリポジトリ）。複数選べる', async () => {
+    await renderPanel()
+    await chooseFilter('リポジトリ', 'example-org/api')
+    expect(filterOptions('リポジトリ')).toEqual([
+      'example-org/api',
+      'example-org/app',
+      'example-org/mobile',
+    ])
     expect(rows()).toHaveLength(1)
+    await chooseFilter('リポジトリ', 'example-org/mobile')
+    expect(rows()).toHaveLength(2)
   })
 
   it('自分待ちの理由で絞り込む。「自分待ちの理由あり」ではラベルの付いた PR だけが出る', async () => {
     await renderPanel()
-    const select = screen.getByRole('combobox', { name: '自分待ちの理由' })
-    await userEvent.selectOptions(select, 'CI 失敗')
+    await chooseFilter('自分待ちの理由', 'CI 失敗')
     expect(rows().map((row) => row.textContent)).toEqual([expect.stringContaining('Fix Typo')])
-    await userEvent.selectOptions(select, '自分待ちの理由あり（どれか1つ）')
+    await chooseFilter('自分待ちの理由', 'CI 失敗', '自分待ちの理由あり（どれか1つ）')
     expect(rows()).toHaveLength(2)
+  })
+
+  it('自分待ちの理由を複数選ぶと、どれかが付いた PR が出る', async () => {
+    await renderPanel()
+    await chooseFilter('自分待ちの理由', 'レビュー依頼に未対応', 'CI 失敗')
+    expect(rows().map((row) => row.textContent)).toEqual([
+      expect.stringContaining('エラーの文言を見直す'),
+      expect.stringContaining('Fix Typo'),
+    ])
+  })
+
+  it('一覧から消えたリポジトリも、選んでいれば選択肢に残す（外せるように）', async () => {
+    const api = await renderPanel()
+    await chooseFilter('リポジトリ', 'example-org/mobile')
+    act(() => api.push('prs:updated', prListSnapshot([merged])))
+    expect(filterOptions('リポジトリ')).toEqual(['example-org/app', 'example-org/mobile'])
+    await chooseFilter('リポジトリ', 'example-org/mobile')
+    expect(rows()).toHaveLength(1)
   })
 
   it('合うものが無ければそう出し、「絞り込みを解く」で元に戻る', async () => {
@@ -216,7 +253,7 @@ describe('絞り込み（F-18、AC-22）', () => {
 
   it('新しい一覧が届いても、絞り込みはそのまま', async () => {
     const api = await renderPanel()
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: '状態' }), 'マージ済み')
+    await chooseFilter('状態', 'マージ済み')
     act(() =>
       api.push(
         'prs:updated',
@@ -300,10 +337,7 @@ describe('すべてのリンクをコピー（F-34、AC-36）', () => {
     const api = await renderPanel({
       answers: { 'clipboard:copyLinks': { ok: true, value: { count: 2 } } },
     })
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: '自分待ちの理由' }),
-      '自分待ちの理由あり（どれか1つ）',
-    )
+    await chooseFilter('自分待ちの理由', '自分待ちの理由あり（どれか1つ）')
     await userEvent.click(copyButton())
 
     expect(api.invocations).toEqual([
@@ -324,7 +358,7 @@ describe('すべてのリンクをコピー（F-34、AC-36）', () => {
     await renderPanel({ answers: { 'clipboard:copyLinks': { ok: true, value: { count: 4 } } } })
     await userEvent.click(copyButton())
     expect(copiedStatus().textContent).toBe('4 件のリンクをコピーしました')
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: '状態' }), '下書き')
+    await chooseFilter('状態', '下書き')
     expect(copiedStatus().textContent).toBe('')
   })
 
