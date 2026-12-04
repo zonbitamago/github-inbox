@@ -6,6 +6,7 @@ import type { AddressInfo } from 'node:net'
 import searchA from '../../fixtures/github/graphql-search-a-involves.json'
 import searchB from '../../fixtures/github/graphql-search-b-review-requested.json'
 import searchC from '../../fixtures/github/graphql-search-c-own-open.json'
+import searchD from '../../fixtures/github/graphql-search-d-reviewed-by.json'
 import notificationsAll from '../../fixtures/github/notifications-all.json'
 import latestIssueBody from '../../fixtures/github/rest-latest-comment-issue-body.json'
 import latestIssueComment from '../../fixtures/github/rest-latest-comment-issue-comment.json'
@@ -92,6 +93,7 @@ function recordedSearch(q: string) {
   if (q.startsWith('is:pr involves:@me ')) return searchA
   if (q.startsWith('is:pr review-requested:@me ')) return searchB
   if (q.startsWith('is:pr is:open author:@me ')) return searchC
+  if (q.startsWith('is:pr reviewed-by:@me ')) return searchD
   return undefined
 }
 
