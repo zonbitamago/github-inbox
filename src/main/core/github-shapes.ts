@@ -60,6 +60,8 @@ export interface GhPullRequestNode {
   state: string
   isDraft: boolean
   createdAt: string
+  /** 閉じた時刻（マージでもクローズでも入る）。open のときは null（M-8。CR-023） */
+  closedAt: string | null
   body: string
   author: GhAuthor | null
   viewerLatestReview: { state: string } | null

@@ -69,7 +69,7 @@ const PR_ITEM_TYPES = '[ISSUE_COMMENT, REVIEW_REQUESTED_EVENT, ASSIGNED_EVENT]'
 const ISSUE_ITEM_TYPES = '[ISSUE_COMMENT, ASSIGNED_EVENT]'
 
 const PR_EXPAND = `fragment PrExpand on PullRequest {
-  id number title url state isDraft createdAt body
+  id number title url state isDraft createdAt closedAt body
   author { login __typename }
   viewerLatestReview { state }
   timelineItems(since: $since, first: 100,
@@ -227,6 +227,8 @@ const SubjectBaseSchema = z.object({
 })
 const PullRequestSchema = SubjectBaseSchema.extend({
   isDraft: z.boolean(),
+  // GitHub は問い合わせた項目を必ず返す。無いときに null とするのは、closedAt を足す前に記録した応答（テストの材料）を読むため（CR-023）
+  closedAt: z.string().nullable().default(null),
   viewerLatestReview: z.object({ state: z.string() }).nullable(),
   timelineItems: PrTimelineSchema,
   reviews: ReviewsSchema,

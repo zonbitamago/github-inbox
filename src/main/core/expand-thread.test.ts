@@ -467,14 +467,49 @@ describe('出来事への分解（domain-model.md 4.1）', () => {
     })
 
     it.each([
-      ['merged', { state: 'MERGED' }],
-      ['closed', { state: 'CLOSED' }],
+      ['閉じた時刻が無い merged（記録した応答の形）', { state: 'MERGED' }],
+      ['閉じた時刻が無い closed（記録した応答の形）', { state: 'CLOSED' }],
       ['下書き', { isDraft: true }],
+      ['閉じた下書き', { state: 'CLOSED', isDraft: true, closedAt: '2099-01-01T00:00:00Z' }],
     ])('%s の PR では participating にしない（書き換えた応答）', (_name, change) => {
       const pr = { ...othersPrParticipating(), ...change }
       const types = expandThread(prInput(pr)).events.map((event) => event.type)
       expect(types).not.toContain('participating')
       expect(types).toContain('review_requested')
+    })
+
+    describe('閉じた PR では、付けたときに open だった発言だけ（CR-023）', () => {
+      const openTimes = expandThread(prInput(othersPrParticipating()))
+        .events.filter((event) => event.type === 'participating')
+        .map((event) => event.occurredAt)
+        .toSorted()
+      const first = openTimes[0] ?? ''
+      const last = openTimes.at(-1) ?? ''
+      const shift = (iso: string, seconds: number) =>
+        new Date(Date.parse(iso) + seconds * 1000).toISOString()
+
+      it('材料: 記録した応答に、時刻の違う participating が2件以上ある', () => {
+        expect(new Set(openTimes).size).toBeGreaterThanOrEqual(2)
+      })
+
+      it.each([
+        ['最後の発言の1分後にマージ', 'MERGED', () => shift(last, 60), () => openTimes.length],
+        ['最後の発言の1分後にクローズ', 'CLOSED', () => shift(last, 60), () => openTimes.length],
+        ['最後の発言と同じ時刻にマージ（境目）', 'MERGED', () => last, () => openTimes.length],
+        [
+          '最後の発言の1秒前にマージ（境目。最後の発言は閉じた後）',
+          'MERGED',
+          () => shift(last, -1),
+          () => openTimes.filter((time) => time !== last).length,
+        ],
+        ['最初の発言の1秒前にマージ', 'MERGED', () => shift(first, -1), () => 0],
+      ])('%s（書き換えた応答）', (_name, state, closedAt, expected) => {
+        const pr = { ...othersPrParticipating(), state, closedAt: closedAt() }
+        const events = expandThread(prInput(pr)).events
+        expect(events.filter((event) => event.type === 'participating').length).toBe(expected())
+        // M-1（利用者へのレビュー依頼）は閉じた時刻に関わらず今までどおり
+        expect(events.map((event) => event.type)).toContain('review_requested')
+      })
     })
 
     it('参加していない PR では出来事にしない（書き換えた応答）', () => {
