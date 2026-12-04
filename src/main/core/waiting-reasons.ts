@@ -1,4 +1,4 @@
-// PR の一覧と自分待ちの理由（domain-model.md 4.3、github-api.md 5.）。
+// PR の一覧と自分待ちの理由・自分の承認（domain-model.md 4.3・4.5、github-api.md 5.）。
 import {
   WAITING_REASONS,
   type Actor,
@@ -7,7 +7,12 @@ import {
   type WaitingReason,
 } from '../../shared/domain'
 import { GHOST_LOGIN } from './constants'
-import type { GhAuthor, GhSearchPullRequest, GhSearchPullRequestStatus } from './github-shapes'
+import type {
+  GhAuthor,
+  GhSearchPullRequest,
+  GhSearchPullRequestStatus,
+  GhSearchPullRequestViewerReview,
+} from './github-shapes'
 
 export interface PrListInput {
   viewer: string
@@ -17,6 +22,8 @@ export interface PrListInput {
   reviewRequested: GhSearchPullRequest[]
   /** 検索 C（is:pr is:open author:@me） */
   ownOpen: GhSearchPullRequestStatus[]
+  /** 検索 D（is:pr reviewed-by:@me。CR-022） */
+  reviewedByViewer: GhSearchPullRequestViewerReview[]
 }
 
 export function toPullRequestState(state: string, isDraft: boolean): PullRequestState {
@@ -47,10 +54,16 @@ function ciFailed(status: GhSearchPullRequestStatus): boolean {
   return state === 'FAILURE' || state === 'ERROR'
 }
 
+/** AP-1: 利用者のレビューのうち、承認・修正依頼・取り消しの最新が APPROVED */
+function approvedByViewer(review: GhSearchPullRequestViewerReview | undefined): boolean {
+  return review?.reviews.nodes.at(-1)?.state === 'APPROVED'
+}
+
 export function buildPrList(input: PrListInput): PullRequestItem[] {
   const viewer = input.viewer.toLowerCase()
   const requested = new Set(input.reviewRequested.map((node) => node.id))
   const statuses = new Map(input.ownOpen.map((node) => [node.id, node]))
+  const viewerReviews = new Map(input.reviewedByViewer.map((node) => [node.id, node]))
 
   const byId = new Map<string, GhSearchPullRequest>()
   for (const node of [...input.involves, ...input.reviewRequested]) {
@@ -83,6 +96,9 @@ export function buildPrList(input: PrListInput): PullRequestItem[] {
       updatedAt: node.updatedAt,
       // 表示の順（business-data.md 2.5）
       waitingReasons: WAITING_REASONS.filter((reason) => reasons.has(reason)),
+      // AP-0: open か下書きの PR だけ。自分待ちの理由には数えない
+      approvedByViewer:
+        (state === 'open' || state === 'draft') && approvedByViewer(viewerReviews.get(node.id)),
     }
   })
   // 更新の新しい順（ipc-contract.md 3. の PrListSnapshot）

@@ -7,6 +7,7 @@
 - 更新: 2026-11-27 `AuthMethod` から `device_flow` を外した（CR-007）。10. 要確認 1 を確かめた結果を書いた（0-5）
 - 更新: 2026-11-27 設定に画面の配色 `appearance` を足し、6. に `Appearance` を足した（CR-012・D-034）
 - 更新: 2026-11-30 ⑮ で、7. の I-2 に CI の結果の例外を書き戻した（CR-015）。I-4 の一覧に渡す範囲を1時間ごとに送り直すことを書いた（CR-016）
+- 更新: 2026-12-04 ⑮ で、`PullRequestItem` に `approvedByViewer` を足し、4.5 に自分の承認の判定（AP-0・AP-1）を足した（CR-022・D-042）
 
 業務の言葉と区分値は business-data.md が正である。この文書は、それを実装で使う型・判定の決まり・不変条件に直したもの。業務の区分値を新しく作らない。実装の都合で要る区分値は 6. にまとめた（技術者が確認済み）。
 
@@ -130,6 +131,7 @@ interface PullRequestItem {
   author: Actor;
   updatedAt: string;
   waitingReasons: WaitingReason[]; // 空なら自分待ちではない
+  approvedByViewer: boolean;   // 自分の承認（4.5。CR-022）。自分待ちの理由ではない
 }
 
 interface Settings {
@@ -245,6 +247,20 @@ PR の一覧の各行に付ける。**WR-0: open（下書きを除く）の PR �
 2. DN-2: 発生（occurredAt）から **10分以内**（**AI案**）。受け取れなかった間（ネットワークが切れていた間など）の出来事に、つながった後でまとめて出さないため（Q-06、AC-13）。1〜2回の失敗ですぐ戻った場合は、その間の出来事にも出せる
 3. DN-3: その種類のデスクトップ通知がオン。bot の出来事なら、bot の設定もオン（F-09）
 4. DN-4: まだ出していない（id で判定）
+
+### 4.5 自分の承認の判定
+
+PR の一覧の各行の `approvedByViewer`（business-data.md 3. の「自分の承認」。F-38・D-042。CR-022 で足した）。自分待ちの理由（4.3）とは別に決め、理由には数えない。
+
+| 規則 | 条件 | 材料（github-api.md 5.） |
+| --- | --- | --- |
+| AP-0 | open か下書き（`open`・`draft`）の PR だけ。`merged`・`closed` は常に false | 検索 A・B |
+| AP-1 | 検索 D（`is:pr reviewed-by:@me`）の結果に入っていて、利用者のレビューのうち APPROVED・CHANGES_REQUESTED・DISMISSED の最新（`reviews(author:, states:, last: 1)`）が APPROVED | 検索 D |
+
+- コメントだけのレビュー（COMMENTED）は判断に数えない。承認の後にコメントだけのレビューを付けても true のまま（2026-12-04 に依頼者のデータで、`viewerLatestReview` ではこの場面で COMMENTED が返ると確かめた。CR-022）
+- 承認の後に修正依頼を出した・承認が取り消された（DISMISSED）なら false
+- もう一度レビューを頼まれても、GitHub は前の承認を残す。そのときは `review_pending`（WR-1）と true が両方付く
+- 検索 D に入っていても、A・B に無い PR は行に足さない（一覧の範囲は 4.3 と同じ）
 
 ---
 

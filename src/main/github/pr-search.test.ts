@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import searchA from '../../../test/fixtures/github/graphql-search-a-involves.json'
 import searchB from '../../../test/fixtures/github/graphql-search-b-review-requested.json'
 import searchC from '../../../test/fixtures/github/graphql-search-c-own-open.json'
+import searchD from '../../../test/fixtures/github/graphql-search-d-reviewed-by.json'
 import {
   createFakeGitHubClient,
   failedResult,
@@ -9,7 +10,13 @@ import {
   okResult,
 } from '../../../test/support/fake-github-client'
 import type { GitHubResult, GraphQLRequest } from './client'
-import { prSearchBoundary, searchInvolves, searchOwnOpen, searchReviewRequested } from './pr-search'
+import {
+  prSearchBoundary,
+  searchInvolves,
+  searchOwnOpen,
+  searchReviewRequested,
+  searchReviewedByViewer,
+} from './pr-search'
 
 const BOUNDARY = '2026-01-24T00:00:00Z'
 
@@ -18,7 +25,7 @@ const graphqlClient = (answer: (request: GraphQLRequest) => GitHubResult) =>
 
 /** 記録した応答の search を書き換えて、1ページ分の応答にする（書き換えた応答） */
 function page(
-  recorded: typeof searchA | typeof searchC,
+  recorded: typeof searchA | typeof searchC | typeof searchD,
   change: { nodes?: unknown[]; hasNextPage?: boolean; endCursor?: string | null },
 ): GitHubResult {
   const search = recorded.response.body.data.search
@@ -50,7 +57,7 @@ describe('検索の境目（github-api.md 5.。今の時刻 − 期間の日数�
   })
 })
 
-describe('PR の一覧の検索3本（github-api.md 5.）', () => {
+describe('PR の一覧の検索4本（github-api.md 5.）', () => {
   it('検索 A: involves:@me を境目より後の更新で探し、記録した応答の48件を取る', async () => {
     const client = graphqlClient(() => okResult(searchA.response.body, searchA.response.headers))
     const result = await searchInvolves(client, BOUNDARY)
@@ -86,15 +93,63 @@ describe('PR の一覧の検索3本（github-api.md 5.）', () => {
     expect(client.queries[0]?.endpoint).toBe('pr_search_own_open')
   })
 
-  it('問い合わせは query だけで、検索語は変数で渡す（github-api.md 1.、N-06）', async () => {
+  it('検索 D: reviewed-by:@me で探し、利用者の承認・修正依頼・取り消しの最新を取る（CR-022）', async () => {
+    const client = graphqlClient(() => okResult(searchD.response.body, searchD.response.headers))
+    const result = await searchReviewedByViewer(client, BOUNDARY, 'alice')
+
+    expect(result.kind === 'ok' ? result.nodes : []).toEqual(
+      searchD.response.body.data.search.nodes,
+    )
+    const [query] = client.queries
+    expect(query?.variables).toEqual({
+      q: `is:pr reviewed-by:@me updated:>${BOUNDARY}`,
+      after: null,
+      viewer: 'alice',
+    })
+    expect(query?.endpoint).toBe('pr_search_reviewed_by')
+    // viewerLatestReview はコメントだけのレビューも最新として返すため使わない（github-api.md 5.）
+    expect(query?.query).toContain(
+      'reviews(author: $viewer, states: [APPROVED, CHANGES_REQUESTED, DISMISSED], last: 1)',
+    )
+    expect(query?.query).not.toContain('viewerLatestReview')
+  })
+
+  it('検索 D: 続きのページでも、利用者のユーザー名を変数で渡し続ける（書き換えた応答）', async () => {
+    const [first, second] = searchD.response.body.data.search.nodes
+    const client = graphqlClient((request) =>
+      request.variables['after'] === null
+        ? page(searchD, { nodes: [first], hasNextPage: true, endCursor: 'cursor-1' })
+        : page(searchD, { nodes: [second], hasNextPage: false }),
+    )
+    const result = await searchReviewedByViewer(client, BOUNDARY, 'alice')
+
+    expect(client.queries.map((request) => request.variables)).toEqual([
+      { q: `is:pr reviewed-by:@me updated:>${BOUNDARY}`, after: null, viewer: 'alice' },
+      { q: `is:pr reviewed-by:@me updated:>${BOUNDARY}`, after: 'cursor-1', viewer: 'alice' },
+    ])
+    expect(result.kind === 'ok' ? result.nodes : []).toEqual([first, second])
+  })
+
+  it('検索 D: レビューの項目が欠けていれば、GitHub の想定外の応答とする（書き換えた応答）', async () => {
+    const [first] = searchD.response.body.data.search.nodes
+    const client = graphqlClient(() => page(searchD, { nodes: [{ id: first?.id }] }))
+    await expect(searchReviewedByViewer(client, BOUNDARY, 'alice')).resolves.toEqual({
+      kind: 'failed',
+      failure: { kind: 'github_error', status: 200 },
+    })
+  })
+
+  it('問い合わせは query だけで、検索語と利用者のユーザー名は変数で渡す（github-api.md 1.、N-06）', async () => {
     const client = graphqlClient(() => okResult(searchA.response.body, searchA.response.headers))
     await searchInvolves(client, BOUNDARY)
     await searchOwnOpen(client, BOUNDARY)
+    await searchReviewedByViewer(client, BOUNDARY, 'alice')
 
     for (const request of client.queries) {
       expect(request.query).toMatch(/^query /)
       expect(request.query).not.toContain('mutation')
       expect(request.query).not.toContain(BOUNDARY)
+      expect(request.query).not.toContain('alice')
       expect(request.query).toContain('search(query: $q, type: ISSUE, first: 100, after: $after)')
     }
   })

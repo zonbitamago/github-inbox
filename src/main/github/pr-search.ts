@@ -1,9 +1,13 @@
-// PR の一覧の検索（github-api.md 5.）。検索3本のそれぞれを、GraphQL の search で取る。
-// 3本を同時に投げて、まとめて自分待ちの理由を付けるのは pr-list（component-backend.md 5.3）。
+// PR の一覧の検索（github-api.md 5.）。検索4本のそれぞれを、GraphQL の search で取る。
+// 4本を同時に投げて、まとめて自分待ちの理由と自分の承認を付けるのは pr-list（component-backend.md 5.3）。
 // 100件を超えたら after で続きを取る。境目は時刻で数える（日付で数えない。DR-17）。
 import { z } from 'zod'
 import { DAY_MS } from '../core/constants'
-import type { GhSearchPullRequest, GhSearchPullRequestStatus } from '../core/github-shapes'
+import type {
+  GhSearchPullRequest,
+  GhSearchPullRequestStatus,
+  GhSearchPullRequestViewerReview,
+} from '../core/github-shapes'
 import { githubTimestamp, type GitHubClient, type GitHubFailure } from './client'
 
 export type PrSearchResult<T> =
@@ -22,7 +26,10 @@ export function prSearchBoundary(now: Date, periodDays: number): string {
 
 // ---- 問い合わせの文（github-api.md 5. の項目のまま。続きを取るため $after を足した） ----
 
-const searchQuery = (fields: string) => `query Search($q: String!, $after: String) {
+const searchQuery = (
+  fields: string,
+  extraParams = '',
+) => `query Search($q: String!, $after: String${extraParams}) {
   search(query: $q, type: ISSUE, first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
     nodes { ... on PullRequest { ${fields} } }
@@ -34,6 +41,11 @@ const PULL_REQUEST_QUERY = searchQuery(
 )
 const STATUS_QUERY = searchQuery(
   'id reviewDecision latestOpinionatedReviews(first: 20, writersOnly: true) { nodes { state } } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }',
+)
+// viewerLatestReview はコメントだけのレビューも最新として返し、その前の承認が見えなくなるため使わない（CR-022）
+const VIEWER_REVIEW_QUERY = searchQuery(
+  'id reviews(author: $viewer, states: [APPROVED, CHANGES_REQUESTED, DISMISSED], last: 1) { nodes { state } }',
+  ', $viewer: String!',
 )
 
 // ---- 応答の検査（使う項目だけ。core/github-shapes の形） ----
@@ -66,6 +78,11 @@ const StatusSchema = z.object({
   }),
 })
 
+const ViewerReviewSchema = z.object({
+  id: z.string().min(1),
+  reviews: z.object({ nodes: z.array(z.object({ state: z.string() })) }),
+})
+
 const ResponseSchema = z.object({
   data: z
     .object({
@@ -83,7 +100,7 @@ const githubError = (status: number) =>
 
 async function searchAll<T>(
   client: GitHubClient,
-  request: { endpoint: string; query: string; q: string },
+  request: { endpoint: string; query: string; q: string; variables?: Record<string, unknown> },
   schema: z.ZodType<T>,
 ): Promise<PrSearchResult<T>> {
   const nodes: T[] = []
@@ -94,7 +111,7 @@ async function searchAll<T>(
     const result = await client.graphql({
       endpoint: request.endpoint,
       query: request.query,
-      variables: { q: request.q, after },
+      variables: { ...request.variables, q: request.q, after },
     })
     if (result.kind === 'failed') return result
     if (result.kind === 'not_modified') return githubError(304)
@@ -175,5 +192,24 @@ export function searchOwnOpen(
       q: `is:pr is:open author:@me updated:>${boundary}`,
     },
     StatusSchema,
+  )
+}
+
+/** 検索 D: 利用者がレビューした PR の、利用者の承認・修正依頼・取り消しの最新（自分の承認の材料。CR-022） */
+export function searchReviewedByViewer(
+  client: GitHubClient,
+  boundary: string,
+  viewer: string,
+): Promise<PrSearchResult<GhSearchPullRequestViewerReview>> {
+  return searchAll(
+    client,
+    {
+      endpoint: 'pr_search_reviewed_by',
+      query: VIEWER_REVIEW_QUERY,
+      q: `is:pr reviewed-by:@me updated:>${boundary}`,
+      // 利用者のユーザー名は問い合わせの文字列に埋め込まない（github-api.md 1.）
+      variables: { viewer },
+    },
+    ViewerReviewSchema,
   )
 }

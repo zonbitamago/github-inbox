@@ -189,6 +189,8 @@ export const ja = {
   'waitingReason.ci_failed': 'CI 失敗',
   'waitingReason.approved': '承認済み（マージ待ち）',
   'waitingReason.assigned': 'アサイン',
+  // 自分の承認（F-38。CR-022）。自分待ちの理由ではない
+  'prRow.approvedByViewer': '自分: 承認',
   'reviewResult.approved': '承認',
   'reviewResult.changes_requested': '修正依頼',
   'reviewResult.commented': 'コメントのみ',

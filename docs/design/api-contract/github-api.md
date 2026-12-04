@@ -7,6 +7,7 @@
 - 更新: 2026-11-27 デバイスフローをやめ、つなぎ先を `api.github.com` だけにした（CR-007）。`/user/teams` が `repo` スコープで読めることを書いた（0-5）
 - 更新: 2026-11-27 まとめた分解の `$since` を、一番古いスレッドのものにした（CR-009。⑭ S3）
 - 更新: 2026-11-30 ⑮ で、GitHub の通知の使う項目（`subject.title` は読まない）と、6. の `GET /user`・`releases/latest` の時期を実装に合わせて書き戻した（CR-015）
+- 更新: 2026-12-04 ⑮ で、5. に検索 D（自分の承認。domain-model.md 4.5）を足し、4本を同時に投げることにした（CR-022・D-042）
 
 メインプロセスの `github/` だけが GitHub につなぐ（component-backend.md）。ここに書いていない API は使わない。足すときはこの文書を先に直す。
 
@@ -141,17 +142,20 @@ fragment IssueExpand on Issue {
 
 ---
 
-## 5. PR の一覧（GraphQL。検索3本を同時に）
+## 5. PR の一覧（GraphQL。検索4本を同時に）
 
 | 本 | 検索語（`<境目>` は「今の時刻 − 期間の日数」の時刻。ISO 8601） | 取る項目 | 使い道 |
 | --- | --- | --- | --- |
 | A | `is:pr involves:@me updated:><境目>` | `id number title url state isDraft updatedAt author { login __typename } repository { nameWithOwner } assignees(first: 10) { nodes { login } }` | 一覧の本体（github-prs と同じ範囲）、`assigned` |
 | B | `is:pr review-requested:@me updated:><境目>` | A と同じ | 一覧に足す（business-data.md 3.）、`review_pending`（チーム宛てを含む） |
 | C | `is:pr is:open author:@me updated:><境目>` | `id reviewDecision latestOpinionatedReviews(first: 20, writersOnly: true) { nodes { state } } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }` | `changes_requested`・`approved`・`ci_failed` |
+| D | `is:pr reviewed-by:@me updated:><境目>` | `id reviews(author: $viewer, states: [APPROVED, CHANGES_REQUESTED, DISMISSED], last: 1) { nodes { state } }`。`$viewer` は利用者のユーザー名（6. の `GET /user`）で、変数で渡す | 自分の承認（`approvedByViewer`。domain-model.md 4.5。CR-022） |
 
 - どれも `search(query: $q, type: ISSUE, first: 100)`。100件を超えたら `after` で続きを取る（A は30日で150件程度になりうる）
 - 境目は github-prs と同じく時刻で数える（github-prs は「今 − 7日」の時刻を `updated:>` に入れている。⑫ で公開されているソースを確かめた）。日付で数えないので、時間帯の違いで1日ずれることは無い（DR-17）
-- A と B を合わせ、同じ PR（id）は1つにする。C の結果は id で A・B の行に重ねる
+- A と B を合わせ、同じ PR（id）は1つにする。C・D の結果は id で A・B の行に重ねる（D にだけある PR は行に足さない）
+- 4本のどれかが失敗したら、一覧全体を失敗にする（D だけ飛ばすと、承認した PR に何も付かず「まだ承認していない」と読み違えるため。CR-022）
+- D で `viewerLatestReview` を使わないのは、コメントだけのレビューも最新として返し、その前の承認が見えなくなるため（2026-12-04 に依頼者のデータで確かめた。CR-022）
 - **1つの問い合わせで全部の項目を取らない**。2026-11-26 に依頼者のデータで測った結果は下のとおりで、1本にまとめると5秒（Q-02）を超えた
 
 | 測ったもの（依頼者のアカウント、gh CLI 経由） | 時間 | 利用制限の消費 |
@@ -164,6 +168,14 @@ fragment IssueExpand on Issue {
 | 参考: REST の検索 `involves:@me`（7日） | 1.7秒 | — |
 
 3本を同時に投げれば、一番遅いもの（約2秒）で揃う見込み。30日で A が2ページになる場合も10秒以内の見込み。⑮ で依頼者の PC で測る（Q-02）。
+
+D を足したとき（2026-12-04。CR-022）に測った結果は下のとおり。D は A より速いので、同時に投げれば一覧の時間は A で決まる見込み。A・B に D の項目を足す形にしなかったのは、A が1ページあたり0.5〜1秒遅くなるため。
+
+| 測ったもの（依頼者のアカウント、gh CLI 経由。3回ずつ） | 7日 | 30日（1ページ目） |
+| --- | --- | --- |
+| A だけ | 85件 1.6〜2.6秒 | 224件 1.9〜2.2秒 |
+| A に D の `reviews` を足す | 2.3〜3.1秒 | 2.7〜3.1秒 |
+| D だけ | 34件 1.4〜1.8秒 | 109件 2.7〜2.9秒 |
 
 ---
 
@@ -183,7 +195,7 @@ REST と GraphQL は別々の枠（どちらも1時間5,000）。Q-04 の目安�
 
 | 場面 | REST | GraphQL（点） |
 | --- | --- | --- |
-| 平常の1時間 | GitHub の通知 60回（変化が無ければ `If-None-Match` で 304 になり数えられない。CR-003）＋ CI 数回 ＋ 版の確認 0〜1回 ≒ **75回以内** | 分解: 変化のあった回だけ1回、1回あたりスレッド数ほど ≒ 100点以内。PR の一覧: リロード1回で数点 × 10回 ≒ 100点以内。合わせて **200点程度** |
+| 平常の1時間 | GitHub の通知 60回（変化が無ければ `If-None-Match` で 304 になり数えられない。CR-003）＋ CI 数回 ＋ 版の確認 0〜1回 ≒ **75回以内** | 分解: 変化のあった回だけ1回、1回あたりスレッド数ほど ≒ 100点以内。PR の一覧: リロード1回で数点（検索4本。D を足して1〜2点増えた。CR-022） × 10回 ≒ 100点以内。合わせて **200点程度** |
 | 立ち上げ時の取り戻し（30日） | GitHub の通知 数ページ ＋ CI 数回 ≒ **20回程度** | 200スレッドとして、20件ずつ10回 ≒ **200〜300点** |
 
 ---
@@ -196,6 +208,7 @@ REST と GraphQL は別々の枠（どちらも1時間5,000）。Q-04 の目安�
 - **AI は記録のために GitHub 上で出来事を起こさない**。CI の結果（`ci_activity`）は本リポジトリの CI の実行で届くものを記録する。依頼者の最近のデータに無い場面は、起きたときに記録し、それまでは記録した応答をテストの中で書き換えて使う（DR-16）
 - ⑬ の最初に記録するもの: GitHub の通知（PR・issue・`ci_activity`）、3. の分解（コメント・レビュー・返信だけのレビュー・チーム宛てのレビュー依頼・bot）、4. のワークフロー実行、5. の検索3本、`/user/teams`
 - ⑬ B2 で記録したものと、まだ無い場面（`ci_activity`・チーム宛てのレビュー依頼など）は `test/fixtures/github/README.md`。記録と置き換えの道具は `scripts/fixtures/`
+- 5. の検索 D は ⑮ で足したため、2026-12-04 に A と同じ境目で記録し、⑬ B2 の置き換えの対応表を引き継いで、A と同じ PR を同じ架空の id にした（CR-022）
 
 ---
 

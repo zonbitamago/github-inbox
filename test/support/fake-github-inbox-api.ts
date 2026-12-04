@@ -74,6 +74,7 @@ export function pullRequestItem(
     author: { login: 'bob', isBot: false },
     updatedAt,
     waitingReasons: [],
+    approvedByViewer: false,
     ...change,
   }
 }

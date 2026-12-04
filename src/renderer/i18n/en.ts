@@ -191,6 +191,7 @@ export const en: Record<keyof typeof ja, string> = {
   'waitingReason.ci_failed': 'CI failed',
   'waitingReason.approved': 'Approved (ready to merge)',
   'waitingReason.assigned': 'Assigned',
+  'prRow.approvedByViewer': 'Approved by you',
   'reviewResult.approved': 'Approved',
   'reviewResult.changes_requested': 'Changes requested',
   'reviewResult.commented': 'Commented',

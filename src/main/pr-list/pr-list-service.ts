@@ -1,6 +1,6 @@
 // PR の一覧（component-backend.md 4.・5.3、F-14〜F-18・F-20、Q-02）。
-// サインインしたとき（立ち上げを含む）とリロードで、検索3本を同時に投げ（github-api.md 5.）、
-// core/waiting-reasons でまとめて自分待ちの理由を付け、画面に送る（prs:updated）。
+// サインインしたとき（立ち上げを含む）とリロードで、検索4本を同時に投げ（github-api.md 5.）、
+// core/waiting-reasons でまとめて自分待ちの理由と自分の承認（CR-022）を付け、画面に送る（prs:updated）。
 // 取得中にもう一度リロードが押されたら、新しく投げずに今の取得の結果を返す。
 // サインインし直したら、取得中のものは捨てて取り直す（前のアカウントの一覧を出さないため）。期間を変えたときも取り直す。
 // ログには件数・期間・時間だけを書く。タイトルは書かない（Q-15）。
@@ -12,6 +12,7 @@ import {
   searchInvolves,
   searchOwnOpen,
   searchReviewRequested,
+  searchReviewedByViewer,
 } from '../github/pr-search'
 import type { Logger } from '../log/logger'
 
@@ -53,7 +54,7 @@ const errorName = (error: unknown) => (error instanceof Error ? error.name : typ
 
 export class PrListService {
   private snapshot: PrListSnapshot | null = null
-  /** サインインしている利用者のユーザー名（`assigned` の判定。WR-5）。止めている間は undefined */
+  /** サインインしている利用者のユーザー名（`assigned` の判定。WR-5。検索 D の変数）。止めている間は undefined */
   private viewer: string | undefined
   /** サインインし直す・止めるたびに増やし、前の取得の結果を捨てる */
   private generation = 0
@@ -131,19 +132,22 @@ export class PrListService {
     this.publish({ loading: true }, undefined)
     const boundary = prSearchBoundary(started, periodDays)
     try {
-      const [involves, reviewRequested, ownOpen] = await Promise.all([
+      const [involves, reviewRequested, ownOpen, reviewedByViewer] = await Promise.all([
         searchInvolves(this.deps.client, boundary),
         searchReviewRequested(this.deps.client, boundary),
         searchOwnOpen(this.deps.client, boundary),
+        searchReviewedByViewer(this.deps.client, boundary, viewer),
       ])
       if (generation !== this.generation) return failure('not_signed_in')
 
+      // D だけ失敗しても全体を失敗にする。飛ばすと承認した PR に何も付かず、読み違えるため（CR-022）
       if (
         involves.kind === 'failed' ||
         reviewRequested.kind === 'failed' ||
-        ownOpen.kind === 'failed'
+        ownOpen.kind === 'failed' ||
+        reviewedByViewer.kind === 'failed'
       ) {
-        const failed = [involves, reviewRequested, ownOpen].flatMap((result) =>
+        const failed = [involves, reviewRequested, ownOpen, reviewedByViewer].flatMap((result) =>
           result.kind === 'failed' ? [result.failure.kind] : [],
         )
         const kind = FAILURE_ORDER.find((candidate) => failed.includes(candidate))
@@ -160,6 +164,7 @@ export class PrListService {
         involves: involves.nodes,
         reviewRequested: reviewRequested.nodes,
         ownOpen: ownOpen.nodes,
+        reviewedByViewer: reviewedByViewer.nodes,
       })
       const finished = this.deps.now()
       const snapshot: PrListSnapshot = { items, periodDays, fetchedAt: finished.toISOString() }
@@ -167,7 +172,8 @@ export class PrListService {
         count: items.length,
         periodDays,
         ms: finished.getTime() - started.getTime(),
-        skipped: involves.skipped + reviewRequested.skipped + ownOpen.skipped,
+        skipped:
+          involves.skipped + reviewRequested.skipped + ownOpen.skipped + reviewedByViewer.skipped,
       })
       this.snapshot = snapshot
       this.publish({ loading: false }, undefined)

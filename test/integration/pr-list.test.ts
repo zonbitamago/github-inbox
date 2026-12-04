@@ -21,6 +21,7 @@ import {
 import searchA from '../fixtures/github/graphql-search-a-involves.json'
 import searchB from '../fixtures/github/graphql-search-b-review-requested.json'
 import searchC from '../fixtures/github/graphql-search-c-own-open.json'
+import searchD from '../fixtures/github/graphql-search-d-reviewed-by.json'
 import recordedUser from '../fixtures/github/user.json'
 import { createFakeSecretCipher } from '../support/fake-secret-cipher'
 import { createFakeTimer } from '../support/fake-timer'
@@ -48,16 +49,22 @@ function recordedSearch(q: string) {
   if (q.startsWith('is:pr involves:@me ')) return searchA
   if (q.startsWith('is:pr review-requested:@me ')) return searchB
   if (q.startsWith('is:pr is:open author:@me ')) return searchC
+  if (q.startsWith('is:pr reviewed-by:@me ')) return searchD
   return undefined
 }
 
 interface ReceivedSearch {
   q: string
+  /** 検索 D の利用者のユーザー名（CR-022） */
+  viewer: string | undefined
   authorization: string | null
 }
 
+/** 同時に投げる検索の本数（github-api.md 5.） */
+const SEARCHES = 4
+
 /**
- * 模擬の GitHub。検索は、3本が揃うまで応答を待たせる（同時に投げていることを確かめる）。
+ * 模擬の GitHub。検索は、4本が揃うまで応答を待たせる（同時に投げていることを確かめる）。
  * search で応答を差し替えられる
  */
 function serveGitHub(options: { search?: (q: string) => Response | undefined } = {}) {
@@ -72,11 +79,11 @@ function serveGitHub(options: { search?: (q: string) => Response | undefined } =
       HttpResponse.json(recordedUser.response.body, { headers: recordedUser.response.headers }),
     ),
     http.post(`${API}/graphql`, async ({ request }) => {
-      const body = (await request.clone().json()) as { variables: { q: string } }
-      const { q } = body.variables
-      received.push({ q, authorization: request.headers.get('authorization') })
+      const body = (await request.clone().json()) as { variables: { q: string; viewer?: string } }
+      const { q, viewer } = body.variables
+      received.push({ q, viewer, authorization: request.headers.get('authorization') })
       arrived += 1
-      if (arrived % 3 === 0) releaseAll()
+      if (arrived % SEARCHES === 0) releaseAll()
       await allArrived
       const answered = options.search?.(q)
       if (answered !== undefined) return answered
@@ -145,7 +152,7 @@ async function signedIn() {
 }
 
 describe('サインインしたら PR の一覧を取る（component-backend.md 5.1・5.3、F-15・F-20）', () => {
-  it('検索3本を同時に投げ、まとめた一覧を契約の形で画面に送る', async () => {
+  it('検索4本を同時に投げ、まとめた一覧を契約の形で画面に送る', async () => {
     const received = serveGitHub()
     const app = await signedIn()
 
@@ -153,7 +160,12 @@ describe('サインインしたら PR の一覧を取る（component-backend.md 
       'is:pr involves:@me updated:>2026-01-24T00:00:00Z',
       'is:pr is:open author:@me updated:>2026-01-24T00:00:00Z',
       'is:pr review-requested:@me updated:>2026-01-24T00:00:00Z',
+      'is:pr reviewed-by:@me updated:>2026-01-24T00:00:00Z',
     ])
+    // 検索 D には、GET /user で分かった利用者のユーザー名を変数で渡す（CR-022）
+    expect(received.find((search) => search.q.startsWith('is:pr reviewed-by'))?.viewer).toBe(
+      recordedUser.response.body.login,
+    )
     expect(received.every((search) => search.authorization === `Bearer ${TOKEN}`)).toBe(true)
     const [snapshot] = app.snapshots
     expect(PrListSnapshotSchema.parse(snapshot)).toEqual(snapshot)
@@ -171,12 +183,21 @@ describe('サインインしたら PR の一覧を取る（component-backend.md 
     expect(reasons).toEqual(new Set(['review_pending', 'approved', 'assigned']))
   })
 
+  it('記録した応答の自分の承認（AC-45。CR-022）: 承認した open の PR だけに付く', async () => {
+    serveGitHub()
+    const app = await signedIn()
+    const approved = app.snapshots[0]?.items.filter((item) => item.approvedByViewer) ?? []
+
+    expect(approved).toHaveLength(6)
+    expect(approved.every((item) => item.state === 'open')).toBe(true)
+  })
+
   it('リロードで取り直す。取得中の2回目は新しく投げない', async () => {
     const received = serveGitHub()
     const app = await signedIn()
     const [first, second] = await Promise.all([app.prList.reload(), app.prList.reload()])
 
-    expect(received).toHaveLength(6)
+    expect(received).toHaveLength(SEARCHES * 2)
     expect(first).toEqual(second)
     expect(app.snapshots).toHaveLength(2)
   })
