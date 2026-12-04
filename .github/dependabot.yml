@@ -19,7 +19,25 @@ updates:
       # typescript-eslint が TypeScript 7 に対応するまで（対応したら外す。今は 6.1 未満だけに対応）
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+    # PR のまとめ方（security-rules.md S-11。⑮ で技術者が決めた）。どの組にも入らないものは1つずつ PR になる。
+    # 配布物に入るもの（electron・react・react-dom・zod）は利用者に届くので、1つずつ見る。
+    # 開発の道具は利用者に届かないので、マイナー版・パッチを1本にまとめる。メジャー版は壊れやすいので1つずつ
+    groups:
+      # react と react-dom は同じ版でないと動かない（版が違うと React が止まる）ので、メジャー版も含めて1本にする
+      react:
+        patterns: ['react', 'react-dom']
+      dev-tools:
+        dependency-type: development
+        # electron は devDependencies にあるが、配布物にまるごと入る。
+        # react・react-dom・zod は今は dependencies にあるが、devDependencies に移しても（risk-register.md R-19）ここに入れない
+        exclude-patterns: ['electron', 'react', 'react-dom', 'zod']
+        update-types: ['minor', 'patch']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    # Action は CI の道具で利用者に届かないので、マイナー版・パッチを1本にまとめる（security-rules.md S-11）
+    groups:
+      actions:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
