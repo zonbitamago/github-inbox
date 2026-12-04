@@ -14,7 +14,7 @@
 | `main` の CI（lint・構造・型・テスト・ビルド・配布物にテスト用のコードが入っていないこと・`npm audit`・E2E） | ○（PR #21 を入れた後の `main`） |
 | ⑮ の直し（2.3）の後、手元で同じ検査 | ○（2026-11-30。テスト1,235件・E2E 6本。ブランチ `build/integration`） |
 | 配布物の設定（`electron-builder.yml`）で作った DMG（universal・ad-hoc 署名・Hardened Runtime） | ○（⑭ S7a。Apple Silicon の macOS 26。manual-checklist.md 4. の 2026-11-30） |
-| `release.yml`（`v*` のタグで下書きの Release を作る） | ○（v0.1.0〜v0.1.4。v0.1.0・v0.1.1 で下書きが2つできたのを #26 で直した。v0.1.4 は `tar` を 8 系に上書きしたまま通った） |
+| `release.yml`（`v*` のタグで下書きの Release を作る） | ○（v0.1.0〜v0.1.5。v0.1.0・v0.1.1 で下書きが2つできたのを #26 で直した。v0.1.4 は `tar` を 8 系に上書きしたまま通った） |
 | Windows のインストーラー | 作れている（v0.1.0 から Releases に置いている）。Windows の実機では未（MW-01〜07。R-01。4.1 で受け入れに入れないことにした） |
 
 ---
