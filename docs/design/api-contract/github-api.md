@@ -59,7 +59,7 @@ query Expand($since: DateTime!, $o0: String!, $r0: String!, $n0: Int!) {
 }
 
 fragment PrExpand on PullRequest {
-  id number title url state isDraft createdAt body
+  id number title url state isDraft createdAt closedAt body
   author { login __typename }
   viewerLatestReview { state }
   timelineItems(since: $since, first: 100,
@@ -107,6 +107,7 @@ fragment IssueExpand on Issue {
 ```
 
 - **レビューのスレッドへの返信は timelineItems に出てこない**（⑬ で依頼者のデータで確かめた。返信だけのレビュー285件のうち、timelineItems に出たのは0件）。そのためレビューは `reviews(last: 50)` で取り、提出した時刻（`submittedAt`）が「分解した時刻 − 5分」以降のものだけを使う。`submittedAt` が無いもの（下書き中）は使わない。一番古いものがまだ範囲内で `hasPreviousPage` が真なら、そのスレッドだけ `before` で前へたどる（CR-002）
+- `closedAt`（閉じた時刻。マージでもクローズでも入り、open のときは null）は、参加中の PR への発言（domain-model.md 4.1 M-8）を、付けたときに open だったかで見るために使う（CR-023）
 - `reviews` の行へのコメントの `replyTo` は、REST の `in_reply_to_id` と一致する（⑬ で確かめた）。返信だけのレビューの見分け（domain-model.md 4.1 M-4）に使う
 - `$since` は、まとめたスレッドのうち一番古い「分解した時刻 − 5分」（スレッドの取り込みの記録。domain-model.md 5.）。`$since` は断片の中にあるため、1つの問い合わせの中でスレッドごとに分けられない。そこでスレッドを since の順に並べ、近いものから20件ずつまとめる。スレッドごとの since での絞り込みは `core/expand-thread` が行う（CR-009）。`timelineItems` の `since` は、コメント・レビュー依頼・アサインの作られた時刻で絞る
 - 1つのスレッドで timelineItems の `hasNextPage` が真なら、そのスレッドだけ `after` で続きを取る

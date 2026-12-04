@@ -174,9 +174,17 @@ interface Context {
   isPullRequest: boolean
   /** 利用者が作った PR・issue */
   ownSubject: boolean
-  /** 他人が作った open（下書きを除く）の PR（M-8） */
-  othersOpenPr: boolean
+  /** 他人が作った PR（下書きを除く。下書きは分解するときの状態で見る）。当たらなければ null（M-8） */
+  othersPr: GhPullRequestNode | null
   participating: boolean
+}
+
+/** M-8: PR が今 open か、出典の時刻が閉じた時刻以前なら、付けたときに open だった（CR-023） */
+function wasOpenAt(node: GhPullRequestNode, occurredAt: string): boolean {
+  if (node.state === 'OPEN') return true
+  // 閉じた時刻が無い（closedAt を問い合わせる前に記録した応答）ときは、今までどおり open でないとみなす
+  if (node.closedAt === null) return false
+  return Date.parse(occurredAt) <= Date.parse(node.closedAt)
 }
 
 /** M-7: 本文に @利用者 か、所属チームへのメンションがあるか */
@@ -224,8 +232,13 @@ function classify(source: Source, context: Context): Classified {
   if (kind.type === 'comment' && ownPullRequest) return { type: 'comment' }
   // M-7: メンション
   if (mentionsViewer(source, context)) return { type: 'mention' }
-  // M-8: 参加中の、他人が作った open の PR へのコメント・レビュー
-  if (kind.type !== 'body' && context.othersOpenPr && context.participating) {
+  // M-8: 参加中の、他人が作った PR へのコメント・レビューのうち、付けたときに PR が open だったもの
+  if (
+    kind.type !== 'body' &&
+    context.othersPr !== null &&
+    context.participating &&
+    wasOpenAt(context.othersPr, source.occurredAt)
+  ) {
     return { type: 'participating' }
   }
   return null
@@ -263,11 +276,12 @@ export function expandThread(input: ExpandInput): ExpandResult {
     threadReason: input.thread.reason,
     isPullRequest,
     ownSubject: sameLogin(subject.node.author?.login, viewer.login),
-    othersOpenPr:
-      isPullRequest &&
+    othersPr:
+      subject.kind === 'pull_request' &&
       !sameLogin(subject.node.author?.login, viewer.login) &&
-      subject.node.state === 'OPEN' &&
-      !subject.node.isDraft,
+      !subject.node.isDraft
+        ? subject.node
+        : null,
     participating,
   }
 

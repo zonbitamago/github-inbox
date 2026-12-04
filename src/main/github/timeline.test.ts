@@ -46,9 +46,19 @@ describe('問い合わせの文（github-api.md 3.）', () => {
   it.each([
     ['利用者が作った PR 2件', expandOwn, ownTargets],
     ['他人の PR 3件と issue 1件', expandOthers, othersTargets],
-  ])('記録したときの文と同じ（%s）', (_name, recorded, targets) => {
-    expect(normalize(expandQuery(targets()))).toBe(normalize(recorded.request.body.query))
-  })
+  ])(
+    '記録したときの文に、後から足した closedAt だけを加えたもの（%s）',
+    (_name, recorded, targets) => {
+      // 記録（⑬ B2）の後に、PR の閉じた時刻を足した（M-8。CR-023）。それ以外は記録したときの文のまま
+      const recordedQuery = normalize(recorded.request.body.query)
+      const withClosedAt = recordedQuery.replace(
+        'fragment PrExpand on PullRequest { id number title url state isDraft createdAt body',
+        'fragment PrExpand on PullRequest { id number title url state isDraft createdAt closedAt body',
+      )
+      expect(withClosedAt).not.toBe(recordedQuery)
+      expect(normalize(expandQuery(targets()))).toBe(withClosedAt)
+    },
+  )
 
   it('mutation を書かない（N-06）', () => {
     expect(expandQuery(othersTargets())).not.toMatch(/\bmutation\b/)
@@ -73,6 +83,26 @@ describe('まとめた分解の問い合わせ（github-api.md 3.、CR-009）', 
     expect(result.subjects.get('thread-1')).toMatchObject({
       kind: 'ok',
       subject: { kind: 'pull_request', node: { number: 139 } },
+    })
+  })
+
+  it.each([
+    ['記録した応答には closedAt が無いので、null として読む', undefined, null],
+    [
+      '閉じた PR の closedAt を読む（書き換えた応答）',
+      '2026-01-02T03:04:05Z',
+      '2026-01-02T03:04:05Z',
+    ],
+  ])('PR の閉じた時刻（CR-023）: %s', async (_name, closedAt, expected) => {
+    const data = recordedData(expandOwn)
+    const t1 = data['t1'] as { pullRequest: Record<string, unknown> }
+    if (closedAt !== undefined) t1.pullRequest['closedAt'] = closedAt
+    const client = graphqlClient(() => okResult({ data }, expandOwn.response.headers))
+    const result = await fetchExpandSubjects(client, ownTargets())
+    if (result.kind !== 'ok') throw new Error('失敗した')
+    expect(result.subjects.get('thread-1')).toMatchObject({
+      kind: 'ok',
+      subject: { kind: 'pull_request', node: { number: 139, closedAt: expected } },
     })
   })
 
