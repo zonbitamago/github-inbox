@@ -9,7 +9,7 @@
 - **I/O を持たない**。ネットワーク・ファイル・時計（`Date.now()`・`new Date()` の引数なし）・Electron・`process` に触れない。今の時刻は引数 `now` で受け取る
 - import してよいのは `src/shared/` と、このフォルダの中だけ（ESLint でも止める）
 - 例外を投げない。想定内のことは値で返す
-- 規則は `docs/design/components/domain-model.md` 4. の番号（4.1 の M-0〜M-9、4.2 の PT-1〜3、4.3 の WR-0〜5、4.4 の DN-1〜4）と1対1にし、コメントに番号を書く
+- 規則は `docs/design/components/domain-model.md` 4. の番号（4.1 の M-0〜M-9、4.2 の PT-1〜3、4.3 の WR-0〜5、4.4 の DN-1〜4、4.5 の AP-0〜1）と1対1にし、コメントに番号を書く
 
 ## 変えるとき
 

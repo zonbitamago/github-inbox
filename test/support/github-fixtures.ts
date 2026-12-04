@@ -9,6 +9,7 @@ import workflowRuns from '../fixtures/github/rest-workflow-runs.json'
 import searchA from '../fixtures/github/graphql-search-a-involves.json'
 import searchB from '../fixtures/github/graphql-search-b-review-requested.json'
 import searchC from '../fixtures/github/graphql-search-c-own-open.json'
+import searchD from '../fixtures/github/graphql-search-d-reviewed-by.json'
 import notificationsAll from '../fixtures/github/notifications-all.json'
 import notificationsCi from '../fixtures/github/notifications-repo-ci-activity.json'
 import type { ListedThread } from '../../src/main/core/select-threads'
@@ -18,6 +19,7 @@ import type {
   GhPullRequestNode,
   GhSearchPullRequest,
   GhSearchPullRequestStatus,
+  GhSearchPullRequestViewerReview,
   GhWorkflowRun,
 } from '../../src/main/core/github-shapes'
 
@@ -70,6 +72,11 @@ export const searchReviewRequested = (): GhSearchPullRequest[] =>
   structuredClone(searchB.response.body.data.search.nodes as unknown as GhSearchPullRequest[])
 export const searchOwnOpen = (): GhSearchPullRequestStatus[] =>
   structuredClone(searchC.response.body.data.search.nodes as unknown as GhSearchPullRequestStatus[])
+/** 検索 D（is:pr reviewed-by:@me。CR-022）。A と同じ境目で 2026-12-04 に記録した（A・B より後の時点のもの） */
+export const searchReviewedByViewer = (): GhSearchPullRequestViewerReview[] =>
+  structuredClone(
+    searchD.response.body.data.search.nodes as unknown as GhSearchPullRequestViewerReview[],
+  )
 
 /** 本リポジトリ（架空の名前では alice/tools）のワークフロー実行。利用者の push・PR・やり直し（2回目）と、bot（Dependabot）の実行 */
 export const recordedWorkflowRuns = (): GhWorkflowRun[] =>

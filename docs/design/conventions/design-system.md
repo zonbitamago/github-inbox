@@ -3,7 +3,7 @@
 ## ステータス
 
 v1.1（B2 ティール。色と太さの使い所を絞った）
-最終更新: 2026-12-03　合意者: 依頼者（方向と見本。D-038）・技術者（CR-018・CR-020）
+最終更新: 2026-12-04　合意者: 依頼者（方向と見本。D-038）・技術者（CR-018・CR-020）
 
 - 入力: [non-functional.md](../quality/non-functional.md) 4.・Q-17、[component-frontend.md](../components/component-frontend.md)、decisions.md D-023・D-027・D-038
 - 設計フレーム 付録3 の形に沿う。`docs/requirements/mockup/` の見た目は使わない（AGENTS.md）
@@ -61,7 +61,7 @@ CSS の変数として `src/renderer/styles/tokens.css` に置く。ライトと
 
 | トークン名 | 使う場所 |
 | --- | --- |
-| `color-badge-neutral-bg`・`color-badge-neutral-fg` | CI の結果（成功・失敗以外の値）、レビューの結果「コメントのみ」、自分待ちの理由「アサイン」、チーム宛て、bot |
+| `color-badge-neutral-bg`・`color-badge-neutral-fg` | CI の結果（成功・失敗以外の値）、レビューの結果「コメントのみ」、自分待ちの理由「アサイン」、チーム宛て、bot、自分の承認「自分: 承認」（自分待ちの理由「承認済み」の緑と見分けるため。CR-022） |
 | `color-badge-primary-bg`・`color-badge-primary-fg` | 自分待ちの理由「レビュー依頼に未対応」 |
 | `color-badge-danger-bg`・`color-badge-danger-fg` | 自分待ちの理由「修正依頼あり」「CI 失敗」、レビューの結果「修正依頼」、CI の結果 `failure`・`timed_out`・`startup_failure` |
 | `color-badge-success-bg`・`color-badge-success-fg` | 自分待ちの理由「承認済み」、レビューの結果「承認」、CI の結果 `success` |

@@ -168,6 +168,8 @@ export const PullRequestItemSchema = z.strictObject({
   updatedAt: IsoDateTimeSchema,
   /** 空なら自分待ちではない */
   waitingReasons: z.array(WaitingReasonSchema),
+  /** 自分の承認（domain-model.md 4.5。CR-022）。自分待ちの理由ではない */
+  approvedByViewer: z.boolean(),
 })
 export type PullRequestItem = z.infer<typeof PullRequestItemSchema>
 

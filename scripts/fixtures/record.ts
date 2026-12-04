@@ -16,6 +16,9 @@
 //     選んだスレッドだけを分解し、<名前>.json に記録する
 //   node scripts/fixtures/record.ts releases <生の応答を置くフォルダ>
 //     配布用のリポジトリの最新の版（GET /repos/{owner}/{repo}/releases/latest。github-api.md 6.）を記録する
+//   node scripts/fixtures/record.ts search-d <生の応答を置くフォルダ> <境目（例 2026-01-01T00:00:00Z）>
+//     PR の一覧の検索 D（is:pr reviewed-by:@me。github-api.md 5.。CR-022）を記録する。
+//     検索 A を記録したときの境目を渡すと、A の記録と同じ PR を重ねられる
 //
 // GitHub への問い合わせは gh CLI に任せる（GET と GraphQL の query だけ。書き込みはしない。S-02）。
 import { execFileSync } from 'node:child_process'
@@ -240,9 +243,10 @@ function expandQuery(subjects: Subject[]): { query: string; variables: Record<st
 
 const PR_LIST_FIELDS = `id number title url state isDraft updatedAt author { login __typename } repository { nameWithOwner } assignees(first: 10) { nodes { login } }`
 const PR_STATUS_FIELDS = `id reviewDecision latestOpinionatedReviews(first: 20, writersOnly: true) { nodes { state } } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }`
+const PR_VIEWER_REVIEW_FIELDS = `id reviews(author: $viewer, states: [APPROVED, CHANGES_REQUESTED, DISMISSED], last: 1) { nodes { state } }`
 
-function searchQuery(fields: string): string {
-  return `query Search($q: String!) {
+function searchQuery(fields: string, extraParams = ''): string {
+  return `query Search($q: String!${extraParams}) {
   search(query: $q, type: ISSUE, first: 100) {
     issueCount
     pageInfo { hasNextPage endCursor }
@@ -588,6 +592,34 @@ function recordReleases(dir: string): void {
   console.log(`releases-latest: status ${recorded.response.status}`)
 }
 
+// ---- search-d（自分の承認。github-api.md 5.。CR-022） ----
+
+function recordSearchD(dir: string, boundary: string | undefined): void {
+  if (boundary === undefined || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(boundary)) {
+    throw new SafeError('境目を秒までの UTC で指定する（例 2026-01-01T00:00:00Z）')
+  }
+  const viewer = (ghGet('/user').response.body as { login: string }).login
+  const recorded = ghGraphql(searchQuery(PR_VIEWER_REVIEW_FIELDS, ', $viewer: String!'), {
+    q: `is:pr reviewed-by:@me updated:>${boundary}`,
+    viewer,
+  })
+  save(dir, 'search-d', recorded)
+  const search = (
+    recorded.response.body as {
+      data?: {
+        search: { issueCount: number; nodes: { reviews: { nodes: { state: string }[] } }[] }
+      }
+    }
+  ).data?.search
+  if (search === undefined) {
+    console.log('search-d: 検索の結果が無い（errors を見る）')
+    return
+  }
+  // 形だけを出す（件数と、最新の判断のレビューの状態の数）
+  const states = countBy(search.nodes, (node) => node.reviews.nodes[0]?.state ?? 'なし')
+  console.log(`search-d: ${search.issueCount} 件、状態 ${JSON.stringify(states)}`)
+}
+
 function main(): void {
   const [command, dirArg, ...rest] = process.argv.slice(2)
   const dir = outDirFrom(dirArg)
@@ -603,6 +635,8 @@ function main(): void {
     latestComment(dir, rest[0], rest[1])
   } else if (command === 'releases') {
     recordReleases(dir)
+  } else if (command === 'search-d') {
+    recordSearchD(dir, rest[0])
   } else {
     throw new SafeError('survey か expand を指定する')
   }

@@ -133,6 +133,38 @@ describe('PR の一覧の1行（F-14・F-15、component-frontend.md 2.2）', () 
     }
   })
 
+  it('自分が承認した PR には、理由のラベルの後ろに「自分: 承認」を付ける（F-38、AC-45。CR-022）', async () => {
+    const approved = pullRequestItem('PR_5', '2026-01-31T11:50:00Z', {
+      number: 102,
+      title: 'API のタイムアウトを延ばす',
+      author: { login: 'frank', isBot: false },
+      approvedByViewer: true,
+    })
+    // 承認した後にもう一度レビューを頼まれた PR（理由のラベルも付く）
+    const reRequested = { ...reviewPending, approvedByViewer: true }
+    await renderPanel({ prList: prListSnapshot([reRequested, approved, ownFailing]) })
+
+    expect(within(rowFor('API のタイムアウトを延ばす')).getByText('自分: 承認')).toBeTruthy()
+    expect(
+      within(rowFor('エラーの文言を見直す'))
+        .getAllByText(/^(レビュー依頼に未対応|自分: 承認)$/)
+        .map((label) => label.textContent),
+    ).toEqual(['レビュー依頼に未対応', '自分: 承認'])
+    expect(within(rowFor('Fix Typo')).queryByText('自分: 承認')).toBeNull()
+  })
+
+  it('英語では「自分: 承認」を「Approved by you」と出す', async () => {
+    const approved = pullRequestItem('PR_5', '2026-01-31T11:50:00Z', {
+      title: 'API のタイムアウトを延ばす',
+      approvedByViewer: true,
+    })
+    await renderPanel({
+      prList: prListSnapshot([approved]),
+      state: appState({}, { language: 'en' }),
+    })
+    expect(within(rowFor('API のタイムアウトを延ばす')).getByText('Approved by you')).toBeTruthy()
+  })
+
   it('bot が作った PR には bot の印を付ける', async () => {
     await renderPanel()
     expect(within(rowFor('依存の更新')).getByText('bot')).toBeTruthy()

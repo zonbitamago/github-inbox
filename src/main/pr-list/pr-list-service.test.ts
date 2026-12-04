@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import searchA from '../../../test/fixtures/github/graphql-search-a-involves.json'
 import searchB from '../../../test/fixtures/github/graphql-search-b-review-requested.json'
 import searchC from '../../../test/fixtures/github/graphql-search-c-own-open.json'
+import searchD from '../../../test/fixtures/github/graphql-search-d-reviewed-by.json'
 import {
   createFakeGitHubClient,
   failedResult,
@@ -15,13 +16,15 @@ import { PrListService } from './pr-list-service'
 
 const NOW = new Date('2026-01-31T00:00:00Z')
 
-const RECORDED: Record<string, typeof searchA | typeof searchB | typeof searchC> = {
-  pr_search_involves: searchA,
-  pr_search_review_requested: searchB,
-  pr_search_own_open: searchC,
-}
+const RECORDED: Record<string, typeof searchA | typeof searchB | typeof searchC | typeof searchD> =
+  {
+    pr_search_involves: searchA,
+    pr_search_review_requested: searchB,
+    pr_search_own_open: searchC,
+    pr_search_reviewed_by: searchD,
+  }
 
-/** 検索3本に、記録した応答を返す。answer で1本ずつ差し替えられる */
+/** 検索4本に、記録した応答を返す。answer で1本ずつ差し替えられる */
 function recordedAnswer(
   answer: (request: GraphQLRequest) => GitHubResult | undefined = () => undefined,
 ) {
@@ -78,7 +81,7 @@ function build(client: ConstructorParameters<typeof PrListService>[0]['client'],
 }
 
 describe('PR の一覧を取る（component-backend.md 5.3、F-15・F-20）', () => {
-  it('サインインしたら検索3本を同時に投げ、まとめて自分待ちの理由を付けて画面に送る', async () => {
+  it('サインインしたら検索4本を同時に投げ、まとめて自分待ちの理由と自分の承認を付けて画面に送る', async () => {
     const { service, client, views, snapshots } = setup()
     const result = await service.start(VIEWER)
 
@@ -86,7 +89,14 @@ describe('PR の一覧を取る（component-backend.md 5.3、F-15・F-20）', ()
       'pr_search_involves',
       'pr_search_own_open',
       'pr_search_review_requested',
+      'pr_search_reviewed_by',
     ])
+    // 検索 D には、サインインした利用者のユーザー名を渡す（CR-022）
+    expect(
+      client.queries.find((request) => request.endpoint === 'pr_search_reviewed_by')?.variables[
+        'viewer'
+      ],
+    ).toBe(VIEWER)
     expect(result.ok).toBe(true)
     const [snapshot] = snapshots
     // A の48件と B の1件。B の PR は A にも入っているので、1つにまとめる
@@ -99,6 +109,8 @@ describe('PR の一覧を取る（component-backend.md 5.3、F-15・F-20）', ()
     expect(snapshot?.items.find((item) => item.number === 121)?.waitingReasons).toEqual([
       'review_pending',
     ])
+    // 検索 D で利用者が承認した open の PR（#102。domain-model.md 4.5）
+    expect(snapshot?.items.find((item) => item.number === 102)?.approvedByViewer).toBe(true)
     expect(views).toEqual([{ loading: true }, { loading: false }])
     expect(service.current()).toEqual(snapshot)
   })
@@ -159,7 +171,7 @@ describe('PR の一覧を取る（component-backend.md 5.3、F-15・F-20）', ()
     await service.start(VIEWER)
     const result = await service.reload()
 
-    expect(client.queries).toHaveLength(6)
+    expect(client.queries).toHaveLength(8)
     expect(snapshots).toHaveLength(2)
     expect(result).toEqual({ ok: true, value: snapshots[1] })
   })
@@ -171,7 +183,7 @@ describe('取得中にもう一度頼まれたとき（component-backend.md 5.3�
     const { service, snapshots } = build(client)
     const first = service.start(VIEWER)
     const second = service.reload()
-    expect(pending).toHaveLength(3)
+    expect(pending).toHaveLength(4)
     answerAll()
 
     const [a, b] = await Promise.all([first, second])
@@ -185,7 +197,7 @@ describe('取得中にもう一度頼まれたとき（component-backend.md 5.3�
     const old = service.start('someone-else')
     service.stop()
     const current = service.start(VIEWER)
-    expect(pending).toHaveLength(6)
+    expect(pending).toHaveLength(8)
     answerAll()
 
     const [oldResult, currentResult] = await Promise.all([old, current])
@@ -226,7 +238,8 @@ describe('期間を変えたとき（F-16。S6）', () => {
     const old = service.start(VIEWER)
     periodDays = 30
     const refreshed = service.refresh()
-    expect(pending.slice(3).map((request) => request.request.variables['q'])).toEqual([
+    expect(pending.slice(4).map((request) => request.request.variables['q'])).toEqual([
+      expect.stringContaining('updated:>2026-01-01T00:00:00Z'),
       expect.stringContaining('updated:>2026-01-01T00:00:00Z'),
       expect.stringContaining('updated:>2026-01-01T00:00:00Z'),
       expect.stringContaining('updated:>2026-01-01T00:00:00Z'),
@@ -300,6 +313,21 @@ describe('失敗（ipc-contract.md 4.、component-backend.md 6.3）', () => {
       kind: 'pr_list.failed',
       fields: { failure: failure.kind },
     })
+  })
+
+  it('検索 D（自分の承認）だけが失敗しても、一覧全体を失敗にする（承認を読み違えないため。CR-022）', async () => {
+    const { service, snapshots } = setup({
+      answer: (request) =>
+        request.endpoint === 'pr_search_reviewed_by'
+          ? failedResult({ kind: 'offline' })
+          : undefined,
+    })
+
+    await expect(service.start(VIEWER)).resolves.toEqual({
+      ok: false,
+      error: { code: 'offline' },
+    })
+    expect(snapshots).toEqual([])
   })
 
   it('401 を受けたら、認証の側に知らせる（auth-flow.md 5.）', async () => {

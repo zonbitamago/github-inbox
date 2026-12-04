@@ -108,6 +108,13 @@ export interface GhSearchPullRequestStatus {
   commits: { nodes: { commit: { statusCheckRollup: { state: string } | null } }[] }
 }
 
+/** PR の一覧の検索 D の1件（利用者のレビューのうち、承認・修正依頼・取り消しの最新。domain-model.md 4.5。CR-022） */
+export interface GhSearchPullRequestViewerReview {
+  id: string
+  /** APPROVED・CHANGES_REQUESTED・DISMISSED のどれか。`last: 1` なので多くても1件 */
+  reviews: { nodes: { state: string }[] }
+}
+
 /** ワークフロー実行（REST の actions/runs の1件。github-api.md 4.）。CI の結果の分解の材料 */
 export interface GhWorkflowRun {
   node_id: string

@@ -2,7 +2,7 @@
 
 実際の応答を読み取りだけで記録し、架空のデータに置き換えたもの（test-conventions.md 3.、security-rules.md S-10）。**推測で作らない**。
 
-- 記録した日: 2026-11-26（⑬ B2。CI の2件は 0-7）。日時は「記録の30日前 = 2026-01-01T00:00:00Z」になるようにずらしてある（間隔は実際のまま）。CI の2件だけは、ワークフロー実行の絞り込みの日（記録の前の日）が 2026-01-01 になるようにずらしてある
+- 記録した日: 2026-11-26（⑬ B2。CI の2件は 0-7）。検索 D だけは 2026-12-04（⑮。CR-022。下の表）。日時は「記録の30日前 = 2026-01-01T00:00:00Z」になるようにずらしてある（間隔は実際のまま）。CI の2件だけは、ワークフロー実行の絞り込みの日（記録の前の日）が 2026-01-01 になるようにずらしてある
 - 記録の道具: `scripts/fixtures/record.ts`（生の応答はリポジトリの外に置く）
 - 置き換えの道具: `scripts/fixtures/anonymize.ts`（置き換えの対応表はリポジトリの外に置く。生の文字列が残っていたら書かずに止まる）
 - 利用者は `alice`。他の人は `bob`・`carol`・`dave`… の順、bot は `example-bot`・`example-bot-2`…、組織は `example-org`、リポジトリは `example-org/app`・`example-org/api`…
@@ -21,6 +21,7 @@
 | `graphql-search-a-involves.json` | PR の一覧の検索 A（`involves:@me`、7日、48件） | PR の一覧（S5） |
 | `graphql-search-b-review-requested.json` | 検索 B（`review-requested:@me`、1件） | WR-1（`review_pending`） |
 | `graphql-search-c-own-open.json` | 検索 C（自分の open の PR、3件。`reviewDecision`・`latestOpinionatedReviews`・`statusCheckRollup`） | WR-2〜4 |
+| `graphql-search-d-reviewed-by.json` | 検索 D（`reviewed-by:@me`、59件。利用者のレビューのうち承認・修正依頼・取り消しの最新。CR-022）。2026-12-04 に、A を記録したときと同じ境目で記録し、⑬ B2 の置き換えの対応表を引き継いだので、A・B と同じ PR は同じ架空の id になっている。ただし A・B より後の時点の応答で、A・B に無い PR が27件ある。最新が APPROVED 39件・無し 20件（修正依頼・取り消しは無かった）。A・B と重なる open の PR では、承認6件・無し2件 | AP-0・AP-1（自分の承認） |
 | `rest-latest-comment-pr-body.json` | M-9 の出典（CR-004）。`latest_comment_url` が PR そのものを指すとき（本文に `@alice`） | M-9 |
 | `rest-latest-comment-issue-body.json` | 同じく issue そのもの（bot が作った issue。本文に `@alice`） | M-9、bot |
 | `rest-latest-comment-issue-comment.json` | 同じく issue のコメント（PR の会話のコメント。`@alice`） | M-9 |
@@ -36,7 +37,8 @@
 | --- | --- |
 | チーム宛てのレビュー依頼（`requestedReviewer` が `Team`） | 依頼者の直近30日のデータに無かった |
 | M-9（理由が `mention` なのに、本文に `@利用者` が無い） | 出典（最新のコメント）の応答は記録した。分解の応答（M-9 に当たるスレッドのもの）は記録していないため、テストで書き換える |
-| 取り消されたレビュー（DISMISSED） | 記録に無い。テストで書き換える（CR-005） |
+| 取り消されたレビュー（DISMISSED） | 記録に無い。テストで書き換える（CR-005）。検索 D（CR-022）にも無かった |
+| 検索 D で、利用者の最新の判断が修正依頼（CHANGES_REQUESTED）の PR | 2026-12-04 の記録に無かった。テストで書き換える（CR-022） |
 | `reviews` が50件を超えて前へたどる場面（`hasPreviousPage`） | 依頼者のデータにはあった（30日分で 10スレッド）が、記録はしていない。必要ならテストで書き換える |
 | 版のある `releases/latest`（200） | 配布用のリポジトリにまだ版が無い。S7 で最初の版を出したら記録する。それまでは、テストの中で github-api.md 6. で使う項目（`tag_name`・`html_url`）だけを持つ応答を作る（2026-11-27 技術者が決めた） |
 | `repo` と `notifications` だけのトークンでの `/user/teams` | 0-5（R-03）で、読めることを件数で確かめた（2026-11-27）。応答は記録していない（`user-teams.json` と同じ形のため） |

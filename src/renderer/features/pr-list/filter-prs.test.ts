@@ -19,6 +19,7 @@ const item = (change: Partial<PullRequestItem> & { id: string }): PullRequestIte
   author: { login: 'bob', isBot: false },
   updatedAt: '2026-01-30T00:00:00Z',
   waitingReasons: [],
+  approvedByViewer: false,
   ...change,
 })
 

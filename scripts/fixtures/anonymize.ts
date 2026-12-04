@@ -668,6 +668,9 @@ function transform(
     return value
   if (SAFE_STRINGS.has(value)) return value
   if (ISO.test(value)) return shiftTime(mapping, value)
+  // 問い合わせの変数の利用者のユーザー名（検索 D の reviews(author: $viewer)。CR-022）
+  if (key === 'viewer' && parent?.['#parentKey'] === 'variables')
+    return mapLogin(mapping, value, false)
   if (key === 'login') {
     const parentKey = parent?.['#parentKey']
     if (parent !== null && isOrganization(parent, typeof parentKey === 'string' ? parentKey : ''))
