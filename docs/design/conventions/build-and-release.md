@@ -53,7 +53,7 @@
 | `ci.yml` | push・PR | ubuntu | `npm ci` → 公開前の見直しの #3・#4（`npm run check:publish`。security-rules.md 2.）→ lint → 型検査 → 単体・結合・契約のテスト（網羅の測定を含む）→ `npm audit --audit-level=high` |
 | `ci.yml`（E2E） | push・PR（⑭ S7b で、`main` への push だけから広げた） | macOS | テスト用のビルド（`npm run build:e2e`）を Playwright で立ち上げて E2E（test-strategy.md 3.、test-conventions.md 4.5）。check のジョブでは、配布物のビルドにテスト用のビルドのコードが入っていないことも確かめる |
 | `release.yml` | `v*` のタグの push | ubuntu → macOS・Windows | 先に `draft` のジョブ（ubuntu）が、タグと `package.json` の版が合うかを確かめ、合えば下書きの Release を1つだけ作る（`gh release create --draft --verify-tag`。もうあれば作らない）。説明は、版の PR に入れた `docs/build/release-notes/<版>.md`（変わったこと）と `common.md`（共通の雛形）をつないで入れる（5.。`<版>.md` が無ければ止まる）。続いて各 OS で `electron-builder --publish always` を動かし、その下書きに配布物を置く。2つの OS が同じ下書きに同時に書かないよう、Mac → Windows の順に動かす（`max-parallel: 1`）。`GITHUB_TOKEN` だけを使い、`contents: write` はこの2つのジョブだけ。v0.1.0・v0.1.1 では electron-builder が下書きを作り、1つのジョブの中の同時のアップロードで下書きが2つできたため、先に作る形にした（#26） |
-| Dependabot | 週1回 | — | npm と GitHub Actions（S-11） |
+| Dependabot | 週1回 | — | npm と GitHub Actions。配布物に入るものは1つずつ、開発の道具のマイナー版・パッチは1本の PR にまとめる（S-11） |
 
 - Action はコミットの SHA で固定する。既定の `permissions` は `contents: read`（S-12）
 - Release は、説明（5.）の入った下書きで作られる。技術者が下書きを見直して（公開前の見直し。security-rules.md 2.）から公開する
