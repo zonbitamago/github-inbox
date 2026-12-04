@@ -6,9 +6,9 @@
 
 - 「自分に関わる GitHub の通知」と「自分に関連する PR の一覧」を見るためのデスクトップアプリ **github-inbox**（D-027）
 - 作り: Electron + React + TypeScript（ADR-003）。開発とビルドは electron-vite、配布物は electron-builder（ADR-014）。サーバーは無く、各自の PC から GitHub に直接問い合わせる（ADR-001）。認証は classic PAT の貼り付けだけ（会社の Organization が OAuth App を制限しているため。CR-007・D-031）
-- AI駆動開発フレーム（要件定義 v0.5 / 設計 v0.4 / 実装 v0.2）に沿って進めている。現在は **実装フェーズの ⑮ 統合検証**の、受け入れの期間中（依頼者が配布物をふだんどおり使って確かめている。integration-review.md 4.1）。要件定義は ⑤ で、設計は ⑫ で合意した（どちらも 2026-11-26）
+- AI駆動開発フレーム（要件定義 v0.5 / 設計 v0.4 / 実装 v0.2）に沿って進めている。現在は **実装フェーズの ⑮ 統合検証**の、受け入れの判定の前（受け入れの期間は 2026-12-04 に締めた。integration-review.md 4.1）。要件定義は ⑤ で、設計は ⑫ で合意した（どちらも 2026-11-26）
 - 契約は 2026-11-26 に凍結した（`dd8bbb2`。build-plan.md 6.）。変えるときは変更要求を起票する（`docs/build/change-requests/`。一覧は build-plan.md 7.）
-- **残っていること**: 依頼者が新しい版への入れ替えで AC-31・MC-13 を、新しい見た目で MC-19 と「見え」（integration-review.md 5.）を、絞り込みの複数選択（CR-021）と、PR の一覧の「自分: 承認」（CR-022。AC-45）を確かめる。AI が読み取りだけで見る R-04・R-09・R-10・AC-33 は、期間の終わりに使っている PC のログでまとめて見る（依頼者が決めた）。その後に受け入れの判定（integration-review.md 7.）
+- **残っていること**: R-04 の確かめで見つかった M-8 の判定の時点を変更要求（CR-023）にして直し、版を出し直す。その後に受け入れの判定（integration-review.md 7.）。依頼者が確かめる項目は申告で ○ にし、AI はログで R-04・R-09・R-10・AC-33 を確かめた。R-15 はやらない（integration-review.md 3.1・4.1。2026-12-04 技術者が決めた）
 - 最新の状況は、この節ではなく次で見る（版・PR 番号・経緯はここに書かない。リリースのたびに書き換えないため。2026-12-01 技術者が決めた）:
   - 最新の版: `git describe --tags --abbrev=0`、GitHub の Releases（`gh release list`）
   - 版ごとに何を出し、何を確かめるか: `docs/build/review/integration-review.md` 4.1・5.
